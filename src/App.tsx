@@ -3,98 +3,119 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
-import { motion } from 'motion/react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
-import { ProblemSolutionSection } from './components/ProblemSolutionSection';
+import { InteractivePhoneMockup } from './components/InteractivePhoneMockup';
 import { HowItWorks } from './components/HowItWorks';
-import { FreeMockupFunnel } from './components/FreeMockupFunnel';
-import { PricingGrid } from './components/PricingGrid';
+import { ProblemSolutionSection } from './components/ProblemSolutionSection';
 import { SocialProof } from './components/SocialProof';
-import { Footer } from './components/Footer';
+import { PricingGrid } from './components/PricingGrid';
+import { GuestJourneyCheck } from './components/GuestJourneyCheck';
+import { FreeMockupFunnel } from './components/FreeMockupFunnel';
+import { DiagnosisPage } from './components/DiagnosisPage';
 import { InteractiveSalesGuide } from './components/InteractiveSalesGuide';
+import { Footer } from './components/Footer';
+import { RoutePath } from './data/siteData';
+
+function normalizePath(pathname: string): RoutePath {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (
+    clean === '/the-handoff' ||
+    clean === '/menu-on-a-phone' ||
+    clean === '/price-consistency'
+  ) {
+    return clean;
+  }
+  return '/';
+}
 
 export default function App() {
-  const scrollToPricing = () => {
-    const el = document.getElementById('pricing');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+  const [currentRoute, setCurrentRoute] = useState<RoutePath>(() =>
+    normalizePath(window.location.pathname)
+  );
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setCurrentRoute(normalizePath(window.location.pathname));
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    if (window.location.hash) {
+      const targetId = window.location.hash.slice(1);
+      requestAnimationFrame(() => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
     }
-  };
+  }, []);
+
+  const navigate = useCallback((route: RoutePath, hash?: string) => {
+    const nextUrl = hash ? `${route === '/' ? '' : route}/#${hash}` : route;
+    const normalizedUrl = nextUrl.startsWith('//') ? nextUrl.slice(1) : nextUrl;
+
+    if (window.location.pathname + window.location.hash !== normalizedUrl) {
+      window.history.pushState({}, '', normalizedUrl);
+    }
+
+    setCurrentRoute(route);
+
+    if (hash) {
+      setTimeout(() => {
+        const el = document.getElementById(hash);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 60);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  const handlePrimaryCta = useCallback(() => {
+    if (currentRoute === '/') {
+      const target =
+        document.getElementById('free-mockup') || document.getElementById('hero-form');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else {
+      const target = document.getElementById('diagnosis-form');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  }, [currentRoute]);
 
   return (
     <div className="min-h-screen bg-[#080c14] text-slate-100 selection:bg-emerald-500 selection:text-slate-950 flex flex-col font-dmsans relative">
-      {/* Sticky Navigation Header with Claim Offer -> #pricing */}
-      <Header onClaimOffer={scrollToPricing} />
+      <Header onNavigate={navigate} onPrimaryCta={handlePrimaryCta} />
 
-      {/* Main Content Flow */}
       <main className="flex-1">
-        {/* Hero Section with Interactive 3-Tab Phone Mockup */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <Hero onClaimOffer={scrollToPricing} />
-        </motion.div>
-
-        {/* Problem / Solution Section (The Math & Status Quo) */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <ProblemSolutionSection />
-        </motion.div>
-
-        {/* How It Works (3 Simple Steps) */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <HowItWorks />
-        </motion.div>
-
-        {/* Light Contrast Section: 48h Free Mockup Lead Funnel (bg-stone-50) */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <FreeMockupFunnel />
-        </motion.div>
-
-        {/* 3-Tier Pricing Grid (#pricing) with White Growth Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <PricingGrid />
-        </motion.div>
-
-        {/* Social Proof & About Yoseph */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <SocialProof />
-        </motion.div>
+        {currentRoute === '/' ? (
+          <>
+            <Hero />
+            <InteractivePhoneMockup />
+            <HowItWorks onNavigate={navigate} />
+            <ProblemSolutionSection />
+            <SocialProof />
+            <PricingGrid />
+            <GuestJourneyCheck />
+            <FreeMockupFunnel />
+          </>
+        ) : (
+          <DiagnosisPage route={currentRoute} onNavigate={navigate} />
+        )}
       </main>
 
-      {/* Floating Interactive Sales Guide at Bottom-Left */}
-      <InteractiveSalesGuide />
-
-      {/* Footer */}
-      <Footer />
+      <InteractiveSalesGuide currentRoute={currentRoute} onNavigate={navigate} />
+      <Footer onNavigate={navigate} />
     </div>
   );
 }

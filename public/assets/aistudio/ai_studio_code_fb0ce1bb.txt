@@ -1,0 +1,456 @@
+# Ridge Creative Web Studio — Complete Codebase & Copy Specification
+
+**Architecture Stack:** React 19 + TypeScript + Vite 8 + Tailwind CSS v4  
+**Primary Domain Focus:** Ordering layer added to existing independent U.S. restaurant websites (`Keep your POS. Make ordering feel like your restaurant.`)  
+**Routing:** Client-side SPA routing via `window.history.pushState` across `/`, `/the-handoff`, `/menu-on-a-phone`, and `/price-consistency` (backed by `/public/_redirects` fallback)
+
+---
+
+## 1. Design System & Branding
+
+### Color Palette
+
+**Custom Hex Codes (Dark Surfaces, Light Contrast Cards, Brand Accents):**
+- **Primary Page Canvas:** `#080c14` (deep midnight slate — `index.html`, `src/index.css`, `App.tsx`, `Header.tsx`, `HowItWorks.tsx`, `GuestJourneyCheck.tsx`)
+- **Primary Text on Dark:** `#f1f5f9` (default `body` color in `src/index.css`)
+- **Elevated Card Surfaces (Dark):**
+  - `#0b121e` (Address-Bar Proof card, Step cards, Consequence cards, What Stays Untouched, Service Mechanics, 12-Point Check container, Diagnosis route pattern cards)
+  - `#0b1717` (After / What Changes on Your Domain card, checked checklist item state, dark-mode form confirmation surface)
+  - `#0e1626` (Dark-variant `GuestViewForm` wrapper, Concept Disclosure card, Optional Report form wrapper)
+  - `#0c1220` (Floating `InteractiveSalesGuide` pill & expanded card)
+  - `#0f1829` & `#11192b` (Hover states on dark diagnosis cards & concierge pill)
+  - `#0d131f` (Mobile simulator hardware chassis bezel)
+- **Light & Warm Neutral Surfaces:**
+  - `#faf8f5` (Warm menu paper background inside Address-Bar Proof `After` view and Interactive Seam Simulator mobile screen)
+  - `#ffffff` / Tailwind `bg-white` (`SocialProof.tsx` section, Single Offer card in `PricingGrid.tsx`, light-variant form inputs/confirmation, menu item cards)
+  - Tailwind `bg-stone-50` (`#fafaf9`) (`FreeMockupFunnel.tsx`, `Footer.tsx`, Hosted Concept card, Guarantee panel in Offer card)
+  - Tailwind `bg-stone-100`, `bg-stone-200`, `bg-stone-900` (Simulator headers, Price Check table header, Bottom Cart Bar)
+- **Brand & Interactive Accent Colors:**
+  - `#10b981` (Mint Emerald — primary CTA buttons, active `Ridge Layer` tab, View Bag button, active cuisine pills, progress meter, hero/section kickers)
+  - `#0da371` (Darker Emerald hover state on primary CTAs)
+  - Tailwind `emerald-300` / `emerald-400` (Dark-surface accent links, numerals, section kickers)
+  - Tailwind `emerald-700` / `emerald-800` (High-contrast AA text accents on light `#ffffff` / `stone-50` / `#faf8f5` surfaces)
+- **Neutrals & Borders:**
+  - Tailwind `slate-100`, `slate-200`, `slate-300`, `slate-400`, `slate-500`, `slate-600`, `slate-700`, `slate-800`, `slate-900`, `slate-950`
+  - Tailwind `stone-100`, `stone-200`, `stone-300`, `stone-400`, `stone-500`, `stone-600`, `stone-700`, `stone-800`, `stone-900`, `stone-950`
+- **Validation Error States (Forms Only — Never Used on Price Comparisons):**
+  - Tailwind `text-red-300` (dark form validation error) and `text-red-700` (light form validation error)
+
+### Typography
+
+- **Headlines (`h1`–`h6` / `.font-playfair`):** `'Playfair Display', Georgia, serif` (letter-spacing `-0.015em`; loaded via Google Fonts in `index.html`)
+- **Sub-headlines & Body Copy (`.font-dmsans`):** `'DM Sans', system-ui, -apple-system, sans-serif` (weights 400–700)
+- **Data, URLs, Capture Dates & Prices (`font-mono tabular-nums`):** Browser system monospace stack for domain bars, tabular dish pricing (`$24.00`), step numbers (`01.`, `02.`, `03.`), and dynamic capture dates.
+- **Price Parity Styling Rule:** Both `Website` and `App` price columns in the Price Check tab share identical classes (`font-mono text-xs font-semibold text-stone-900 tabular-nums`) with no red/green states and no directional arrows.
+
+### Spacing & Layout
+
+- **Max Container Widths:**
+  - Main sections: `max-w-6xl mx-auto px-4 sm:px-6` (Hero, Seam Simulator, Consequences & Service Mechanics, Proof, 12-Point Check, Header, Footer)
+  - Focused mid-width sections: `max-w-5xl mx-auto px-4 sm:px-6` (`HowItWorks.tsx` video/diagnosis section, `PricingGrid.tsx` offer card, `DiagnosisPage.tsx`)
+  - Lead capture funnel: `max-w-4xl mx-auto px-4 sm:px-6` (`FreeMockupFunnel.tsx`)
+- **Section Vertical Rhythm:** `py-16 sm:py-24` with `border-t border-slate-800/80` (or `border-stone-200` on light sections) and `scroll-mt-20` anchor offset for the sticky header.
+- **Grid Architecture:**
+  - Hero: `grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12` (6 cols left copy/form + 6 cols right Address-Bar Proof Object)
+  - Seam Simulator: `grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12` (5 cols context/honesty + 7 cols interactive mobile frame)
+  - Offer Card: `grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10` (5 cols flat price/terms + 7 cols inventory)
+  - Proof Section: `grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12` (5 cols concept preview card + 7 cols founder bio/contact)
+  - 12-Point Check: `grid-cols-1 lg:grid-cols-12 gap-8` (7 cols interactive checklist + 5 cols sticky score band + optional report form)
+- **Mobile 360px Safeguards:** Global `overflow-x: hidden` on `body`, minimum `16px` horizontal padding (`px-4`), `min-h-[40px]` / `min-h-[44px]` button targets, `min-w-0` + `truncate` / `break-all` on URLs and contact strings, and hiding the desktop floating pill guide on small mobile viewports (`hidden sm:block`) to obey the 15% sticky viewport height cap.
+
+---
+
+## 2. Component Map & Complete Verbatim Copy
+
+### A. Navigation Shell — `src/components/Header.tsx`
+- **Visual Layout:** Sticky full-width top bar (`h-16 sm:h-18`, `bg-[#080c14]/92 backdrop-blur-md border-b border-white/[0.08]`) divided into 3 single-row zones separated by `gap-4 sm:gap-8`.
+- **Zone 1 (Brand):** Square rounded-full logo (`/logo.png`) + single-line wordmark (`Ridge Creative`).
+- **Zone 2 (Center Nav, `hidden md:flex`):** 4 clean typography links (`Seam Demo`, `Walkthrough`, `Guest Check`, `Offer`).
+- **Zone 3 (Right Primary Action):** Emerald button `Show me my guest view →`.
+- **Interactive Elements & Routing:**
+  - Logo `<a href="/">`: Calls `onNavigate('/')` and scrolls smoothly to top.
+  - `Seam Demo` `<a href="/#seam-demo">`: Calls `onNavigate('/', 'seam-demo')`.
+  - `Walkthrough` `<a href="/#video-showcase">`: Calls `onNavigate('/', 'video-showcase')`.
+  - `Guest Check` `<a href="/#guest-check">`: Calls `onNavigate('/', 'guest-check')`.
+  - `Offer` `<a href="/#offer">`: Calls `onNavigate('/', 'offer')`.
+  - Primary CTA `<button>`: Calls `onPrimaryCta()` — on `/`, smooth-scrolls to `#free-mockup` (or `#hero-form`); on sub-routes, smooth-scrolls to `#diagnosis-form`.
+
+---
+
+### B. Hero & Address-Bar Proof Object — `src/components/Hero.tsx`
+- **Visual Layout:** Two-column layout (`lg:col-span-6` left copy + 2-field form; `lg:col-span-6` right interactive Address-Bar Proof card).
+- **Complete Verbatim Copy (Left Column):**
+  - **Kicker:** `Ordering layer · Your domain · Your POS stays`
+  - **Headline (H1):** `Keep your POS. Make ordering feel like your restaurant.`
+  - **Subheadline:** `I add an ordering layer to the website you already have. Your POS, kitchen, menu and prices stay exactly as they are. $0 setup, $99/month.`
+  - **Form Labels & Placeholders (`GuestViewForm`, `hero` instance):**
+    - Field 1 Label: `Website, Instagram, or Google Maps link` | Placeholder: `yourrestaurant.com or Google Maps link`
+    - Field 2 Label: `Where should I send your preview?` | Placeholder: `Email or @instagram handle`
+    - Submit Button: `Show me my guest view →` (or `Sending...` while pending)
+    - Reassurance Line: `48-hour custom preview on your real menu and domain framing. No contract. Cancel anytime.`
+  - **Secondary Action Links:**
+    - `Inspect the guest-journey simulator ↓` (scrolls to `#seam-demo`)
+    - `yoseph@ridgewebstudio.com` (`mailto:yoseph@ridgewebstudio.com`)
+- **Complete Verbatim Copy (Right Column — `AddressBarProofObject`):**
+  - Kicker: `Address-Bar Proof Object`
+  - Title: `Same tap. Different destination.`
+  - Tab Buttons: `Current Exit` | `Ridge Layer`
+  - Chrome Meta: `Step 1: Guest taps "Order" on homepage` | `Captured [Dynamic Today Date]`
+  - URL Bar (`Current Exit`): `order.thirdparty-portal.com/checkout/menu-842`
+  - URL Bar (`Ridge Layer`): `yourrestaurant.com/order`
+  - `Current Exit` Body Copy:
+    - `External Checkout Portal` | `Left yourrestaurant.com`
+    - Card 1: `Default Category: Beverages & Retail Bottles` — `Dinner mains sit below fold; dish photography missing.` (`No img`)
+    - Card 2: `Your Site Navigation Removed` — `Hours, private dining, and brand look disappear on handoff.` (`Exit`)
+  - `Ridge Layer` Body Copy:
+    - `Your Restaurant · Direct Menu` | `Same domain · Same POS`
+    - Card 1: `Mains Loaded First · Tappable Mobile HTML` — `Real kitchen photos, your existing menu prices, zero PDF downloads.` (`$24.00`)
+    - Card 2: `Your POS Stays Underneath` — `Existing kitchen flow and staff routine remain unchanged.` (`Verified pre-launch`)
+  - **Honesty Card Disclosure:** `Concept. No payment collected. No order transmitted. POS connection subject to technical confirmation.`
+- **Interactive Elements:** Two-field form submission, `Current Exit` / `Ridge Layer` tab switcher, `#seam-demo` anchor link, and `mailto:` link.
+
+---
+
+### C. Reusable Two-Field Capture Form — `src/components/GuestViewForm.tsx`
+- **Visual Layout:** Responsive dark (`#0e1626`) or light (`bg-white`) form container with 2 side-by-side inputs on desktop (`sm:grid-cols-2`), full-width emerald CTA button, inline validation message, and persistent confirmation card.
+- **Validation & States:**
+  - Empty link error: `Paste your website, Instagram, or Google Maps link.`
+  - Empty contact error: `Enter your email or Instagram handle so I can send your guest view.`
+  - Network/API fallback text includes `Email yoseph@ridgewebstudio.com`.
+  - **Persistent Confirmation Copy (No auto-reset timer):**
+    - Title: `Request received. Your guest-view preview is queued.`
+    - Line 1: `Restaurant inspected: [submitted link]`
+    - Line 2: `Delivery contact: [submitted contact]`
+    - Note: `Concept preview delivered in 48 hours. No payment collected, no order transmitted, and POS connection is confirmed before anything goes live. Need to add notes? Email yoseph@ridgewebstudio.com.`
+    - Reset Button: `Submit another restaurant` (explicit manual reset only).
+
+---
+
+### D. Interactive Guest-Journey Simulator — `src/components/InteractivePhoneMockup.tsx`
+- **Visual Layout:** Section `#seam-demo` with top cuisine switcher bar (`Sample Kitchen Cuisine`), 5-column left contextual panel + Honesty Card, and 7-column right phone chassis (`max-w-[380px]`). See **Section 3** below for the full phone chassis, cuisine menus, bag drawer, and checkout panel breakdown.
+- **Complete Section Header & Context Copy:**
+  - Kicker: `Interactive Guest-Journey Simulator`
+  - Headline (H2): `Inspect the Three Seams Guests Actually Hit on a Phone.`
+  - Subtitle: `Switch cuisines below to test the ordering handoff, compare PDF vs. mobile HTML menus, and review neutral cross-channel dish pricing with empty-cart controls.`
+  - Cuisine Label: `Sample Kitchen Cuisine:` (`Wood-Fired Bistro`, `Coastal Seafood`, `Taco & Mezcal Kitchen`, `Hearth & Skewer Grill`)
+  - Context Meta: `Sample Domain: [activeCuisine.sampleDomain] · Captured [Dynamic Today Date]`
+  - Tab Headings:
+    - `Seam 1 · Domain & Checkout Continuity`
+    - `Seam 2 · Tappable HTML vs. Downloaded File`
+    - `Seam 3 · Cross-Channel Price Comparison`
+  - Dynamic Context Paragraphs:
+    - Handoff: `When a guest taps Order on [sampleDomain], a broken handoff sends them to [thirdPartyHost]. [exitFriction]`
+    - Menu: `Instead of forcing mobile visitors to download [pdfFilename] ([pdfSizeLabel]), the ordering layer renders readable categories directly inside their browser.`
+    - Prices: `Side-by-side comparison shows identical dish prices as displayed to guests on each surface — helping you spot mismatches without guessing or altering what you charge.`
+  - Context Checklist:
+    - `Starts with an empty bag — tap Add to verify item controls and inline checkout preview.`
+    - `Existing POS terminal and kitchen workflow remain untouched underneath.`
+  - Disclosure Card Heading: `Concept Disclosure`
+  - Disclosure Copy: `Concept. No payment collected. No order transmitted. POS connection subject to technical confirmation.`
+
+---
+
+### E. Video Walkthrough, 3-Button Self-Diagnosis Fork & Launch Steps — `src/components/HowItWorks.tsx`
+- **Visual Layout:**
+  - Top block (`#video-showcase`): Centered 16:9 video player (`poster="/og-address-bar.jpg"`) with Honesty Card text underneath, followed by a 3-column interactive Self-Diagnosis button grid.
+  - Bottom block (`#how-it-works`): Asymmetric 3-column numbered step cards (`01.`, `02.`, `03.`) plus bottom CTA & link to the 12-Point Check.
+- **Complete Verbatim Copy (`#video-showcase`):**
+  - Kicker: `The 15-Second Walkthrough`
+  - Headline (H2): `Watch the Address Bar.`
+  - Subtitle: `Follow the guest journey from menu tap to bag summary — the restaurant domain, photography, and look stay intact without switching systems.`
+  - Footnote: `Concept. No payment collected. No order transmitted. POS connection subject to technical confirmation.`
+  - Diagnosis Fork Kicker: `Choose What Matches Your Site Today`
+  - Diagnosis Fork Headline (H3): `Which Guest Seam Do You Want Fixed First?`
+  - Button 1: Kicker `Seam 01 · Checkout Handoff` | Title `“My Order button sends guests away.”` | Action `Inspect this pattern →` (routes to `/the-handoff`)
+  - Button 2: Kicker `Seam 02 · Mobile Menu Format` | Title `“My menu is hard to use on a phone.”` | Action `Inspect this pattern →` (routes to `/menu-on-a-phone`)
+  - Button 3: Kicker `Seam 03 · Cross-Channel Price Parity` | Title `“My prices don't match everywhere.”` | Action `Inspect this pattern →` (routes to `/price-consistency`)
+- **Complete Verbatim Copy (`#how-it-works`):**
+  - Kicker: `How Verification & Launch Work`
+  - Headline (H2): `01 to 03. Built Around Your Kitchen Schedule.`
+  - `01.` **Send your restaurant link and contact** — `Paste your website, Instagram, or Google Maps link into the form on this page along with where to deliver your preview.`
+  - `02.` **Inspect your 48-hour guest-view preview** — `I open your site on a phone, inspect your menu and handoff, and send a working branded ordering preview for $0.`
+  - `03.` **Confirm POS routing before switching links** — `Only after technical confirmation and a verified first live test order do we switch your links and start $99/month.`
+  - Primary Button: `Show me my guest view →` (`onNavigate('/', 'free-mockup')`)
+  - Secondary Link: `Or run the 12-Point Guest Journey Check first` (`onNavigate('/', 'guest-check')`)
+
+---
+
+### F. Dedicated Diagnosis Routes — `src/components/DiagnosisPage.tsx`
+- **Routes Rendered:** `/the-handoff`, `/menu-on-a-phone`, `/price-consistency`
+- **Visual Layout:** Back link (`← Back to main overview`), route header + observable guest scenario card, 3-column anonymized audit patterns grid, 2-column Boundary Split (`What Stays Untouched` vs `What Changes With the Layer`), light `stone-50` pre-tagged `GuestViewForm` (`#diagnosis-form`), and 2 sibling diagnosis route cards at bottom.
+- **Complete Verbatim Copy Across Routes:**
+  - Common Labels: `Back to main overview`, `Observable Guest Experience · Patterns Verified [Dynamic Today Date]`, `Anonymized Patterns Observed in Real U.S. Restaurant Audits`, `All restaurant names are kept private on public pages. Findings below come strictly from mobile guest click-path inspections.`, `What Stays Untouched`, `What Changes With the Layer`, `$0 Setup · $99/Month Once Live & Confirmed`, `See How Your Own Menu Looks Without Leaving Your Domain.`, `Send your restaurant link and contact below. I will build a 48-hour preview focused on this seam using your own menu items and prices.`, `Inspect Another Seam`.
+  - **`/the-handoff`:**
+    - Kicker: `Seam 01 · Checkout Handoff`
+    - H1: `Your Website Ends Where Ordering Begins.`
+    - Sub: `Your site looks like your restaurant. The second a guest taps Order, the address bar jumps to an outside portal that drops your branding, your navigation, or your food photos.`
+    - Scenario: `A diner taps Order Online expecting the dining room experience they just browsed — instead, the browser opens an outside URL landing on beverages, retail bottles, or gray placeholder cards.`
+    - Patterns:
+      - `Pattern A · Outside Domain Exit` — `Homepage lives on the restaurant domain; both Order Online and Gift Cards open an external checkout domain.` / `Observed across independent restaurants using agency-built homepages paired with standard POS checkouts.`
+      - `Pattern B · Wrong First Category` — `Guest taps Order Takeout and lands directly on Retail Wine, Bubbles, or N/A Beverages before seeing any entree.` / `Observed in multiple audited full-service kitchens with high-craft dinner menus.`
+      - `Pattern C · Stripped Food Photography` — `Rich editorial food photos on the homepage vanish on the ordering screen into generic gray boxes or stock icons.` / `Observed when POS item photos are left unmapped during initial template setup.`
+    - Untouched: `Your existing POS terminal and kitchen printer queue stay exactly as they are` | `Your staff keeps the same workflow and training — zero second tablet` | `Your menu pricing and existing vendor accounts remain untouched`
+    - Changes: `Ordering lives on a custom layer styled to match your existing website` | `Guests browse food categories with real dish cards on your own address bar` | `Live links switch only after technical confirmation and a verified first test order`
+  - **`/menu-on-a-phone`:**
+    - Kicker: `Seam 02 · Mobile Menu Format`
+    - H1: `A Phone Is Not a Filing Cabinet.`
+    - Sub: `Guests open your menu standing on a sidewalk over cellular data. If your menu forces a 15 MB PDF download, a compressed PNG, or a desktop file link, most of the screen turns into pinching and squinting.`
+    - Scenario: `A guest taps Dinner Menu on a phone and gets a file download dialog, a blurry 437-pixel image, or five separate category tabs that each trigger another PDF.`
+    - Patterns:
+      - `Pattern A · Multi-Megabyte PDF Tabs` — `Every menu category button triggers a separate 9 MB to 17 MB PDF download on a phone screen.` / `Observed even on websites built by specialized hospitality platforms.`
+      - `Pattern B · Low-Resolution Image Scans` — `Menu embedded as a narrow 437px screenshot or dated JPEG from years ago.` / `Observed across neighborhood spots where updating a graphic requires calling an old designer.`
+      - `Pattern C · Dead Files & Unlinked Document Downloads` — `Menu links pointing to .docx wine lists, broken routes, or local desktop file paths.` / `Observed in real audits where nobody inspected the mobile click path end to end.`
+    - Untouched: `Your printed dining room menus and chef specials stay exactly as you run them` | `Your POS catalog and pricing stay in your hands` | `Your existing domain and brand photography remain yours`
+    - Changes: `Instant-loading mobile HTML menu with crisp typography and thumb-friendly category tabs` | `Text updates handled for you — text a photo or note, receive a dated screenshot receipt back` | `Pre-holiday sweep checks hours and seasonal items before major dining weekends`
+  - **`/price-consistency`:**
+    - Kicker: `Seam 03 · Cross-Channel Price Parity`
+    - H1: `Same Dish. Three Different Numbers.`
+    - Sub: `When your website PDF, your POS ordering page, and third-party marketplaces drift out of sync, guests compare screens and lose confidence before they ever place an order.`
+    - Scenario: `One dish matches across channels, another is higher on a marketplace, and a third is actually listed higher on your own website than inside your own POS ordering portal.`
+    - Patterns:
+      - `Pattern A · Partial Menu Drift` — `Half the menu matches item-for-item while 3 signature dishes sit 10% to 25% higher on an outside app.` / `No flat platform fee explains half a menu drifting — usually left over from manual edits.`
+      - `Pattern B · Website Higher Than Direct POS` — `Your homepage menu shows $10 for an appetizer while your own POS checkout lists the same plate at $9.` / `Observed when printed PDFs get updated without syncing online pages.`
+      - `Pattern C · Forgotten Catering & Event Forms` — `Large group inquiries drop into raw mailto: email links or broken 404 pages instead of a working form.` / `Observed across restaurants offering private rooms for 20 to 300 guests.`
+    - Untouched: `You keep complete control over what you charge on every channel` | `No pressure to quit third-party marketplaces if they bring new guests` | `Your kitchen workflow and POS tax/fee settings stay unchanged`
+    - Changes: `Menu pricing across your site and direct ordering layer is audited from one clean source` | `Text a single price change and get a timestamped live screenshot receipt back` | `Raw catering mailto: links are replaced with a clean inquiry form on your own domain`
+
+---
+
+### G. Guest-Side Consequences, Boundaries & 4 Service Mechanics — `src/components/ProblemSolutionSection.tsx`
+- **Visual Layout (`#what-changes`):** 3 stacked editorial blocks inside `max-w-6xl`: 2x2 Guest Friction cards, 2-column Boundary Split cards (`#0b121e` vs `#0b1717`), and 2x2 Service Mechanics cards (`01.`–`04.`).
+- **Complete Verbatim Copy:**
+  - Block 1 Kicker: `Observable Guest Friction`
+  - Headline (H2): `What Your Guest Actually Sees When the Seams Break.`
+  - Subtitle: `Your agency built your homepage. Your POS company built its checkout. Neither product is built to keep the transition between them intact.`
+  - 4 Friction Cards:
+    1. `The guest chose you — then the checkout changed address bars` — `A visitor browses your dining room website, taps Order, and lands on an outside portal that drops your navigation, switches into beverage retail, or removes dish photos.`
+    2. `Menus open as multi-megabyte file downloads on a phone` — `A guest standing outside on 4G taps Dinner Menu and gets a 15 MB PDF, a narrow screenshot image, or a Word file requiring pinch-and-zoom.`
+    3. `Prices across your own surfaces disagree` — `Your website menu shows one figure while your linked POS ordering page or marketplace listing shows another — creating hesitation before an order is ever placed.`
+    4. `Private dining & catering inquiries drop into a blank mailto draft` — `Large-group event inquiries for 20 to 300 guests trigger an unformatted email app draft or a 404 page instead of a structured form.`
+  - Block 2 Left (`Boundary Promise` / `What Stays Untouched`):
+    - `Your existing POS (Toast, Square, Clover, SpotOn) remains intact`
+    - `Your kitchen printers and back-of-house ticket flow stay identical`
+    - `Zero second tablet and zero staff retraining`
+    - `Your pricing on every channel remains strictly yours`
+  - Block 2 Right (`Ordering Layer Scope` / `What Changes on Your Domain`):
+    - `Ordering layer styled to match your domain and photography`
+    - `Instant mobile HTML menus without PDF or PNG file downloads`
+    - `Structured catering & private dining intake form on your domain`
+    - `Consistent dish names and menu pricing across every link on your site`
+  - Block 3 Kicker: `What $99/Month Operates` | Headline (H2): `Four Habits Included With Your Ordering Layer.`
+    - `01.` `The Switch Kit (Post-Confirmation Only)` — `Once your POS connection is technically confirmed and a first live test order succeeds, we point your Instagram bio link, Google Business Order link, and table QR cards to your verified channel. Never before.`
+    - `02.` `The Anti-Dashboard` — `Never log into a CMS or wrestle with PDF uploads after a 12-hour shift. Text menu edits, sold-out tags, or price adjustments directly.`
+    - `03.` `Dated Change Receipts` — `Every time you request a menu change, we update the live page and text you back a timestamped screenshot of the live update so you never have to wonder.`
+    - `04.` `Pre-Holiday Sweeps` — `Before major holidays and seasonal weekends, we audit your live hours and specials so expired holiday banners never greet guests.`
+
+---
+
+### H. Hosted Concept Proof & Founder Bio (Placed Above Offer) — `src/components/SocialProof.tsx`
+- **Visual Layout (`#proof`):** Light high-contrast white section (`bg-white text-stone-900`), 5-column left Concept Proof card (`bg-stone-50`) + 7-column right accountability narrative. Restaurant name is omitted from public copy; external link points to the hosted concept URL.
+- **Complete Verbatim Copy:**
+  - Left Card Meta: `Hosted Concept Reference · Updated [Dynamic Today Date]`
+  - Left Card Title: `Inspect a Real Custom Ordering Layer Concept`
+  - Left Card Description: `Built from an existing independent restaurant’s public menu and photography in roughly 24 hours — preserving their POS setup while placing ordering inside their own look and address-bar frame.`
+  - Disclosure Box: `Disclosure` — `Uncommissioned concept preview — not a client, no payment collected, no order transmitted. POS connection subject to technical confirmation.`
+  - Concept Button: `Open Hosted Concept Preview` (opens `https://foreign-grill.ridgewebstudio.com/` in new tab)
+  - Right Kicker: `Audit Discipline & Direct Accountability`
+  - Right Headline (H2): `Built by Yoseph Seleshi. One Person From Audit to Support.`
+  - Right Bio Paragraph 1: `After manually inspecting over 235 independent U.S. restaurant websites on mobile phones, the same pattern appeared repeatedly: capable kitchens and good websites let down by the handoff between pages, PDFs, and outside checkouts.`
+  - Right Bio Paragraph 2: `Ridge Creative is intentionally solo. The person who opens your restaurant site on a phone and builds your 48-hour preview is the same person who answers your text when a menu price changes on Friday afternoon — and the same person who texts back a dated screenshot when it is live.`
+  - Contact Meta: `Direct Founder Contact` | `yoseph@ridgewebstudio.com` (`mailto:yoseph@ridgewebstudio.com`)
+  - Action CTA: `Show me my guest view →` (`#free-mockup`)
+  - Footnote: `Concept. No payment collected. No order transmitted. POS connection subject to technical confirmation.`
+
+---
+
+### I. Single Flat Offer Card — `src/components/PricingGrid.tsx`
+- **Visual Layout (`#offer`):** Single white offer card (`rounded-3xl p-6 sm:p-10`) splitting price/terms (`lg:col-span-5`) and scope inventory (`lg:col-span-7`). Zero strikethroughs, zero waivers, zero multi-tier grid.
+- **Complete Verbatim Copy:**
+  - Kicker: `One Straightforward Scope`
+  - Headline (H2): `$0 Setup. $99/Month.`
+  - Subtitle: `One complete ordering layer built on top of your existing website and POS — without tiers, setup surprises, or long-term lock-in.`
+  - Capacity Note: `Capacity: 3 new builds per month`
+  - Price Readout: `$0 setup · $99 /month`
+  - Terms Panel Beside Price:
+    - Title: `No contracts · Cancel anytime`
+    - Body: `Free 48-hour concept preview on your own menu before you pay anything. Billing begins only after technical POS confirmation and a verified first test order.`
+  - Primary CTA Button: `Show me my guest view →` (smooth-scrolls to `#free-mockup` or `#hero-form`)
+  - Email Link: `Or email yoseph@ridgewebstudio.com` (`mailto:yoseph@ridgewebstudio.com`)
+  - Inventory Heading: `Included in Every Build`
+  - Inventory Items:
+    1. `Custom ordering layer styled to match your existing website and domain`
+    2. `Instant mobile HTML menu replacing pinch-zoom PDFs or compressed images`
+    3. `Structured catering & private dining inquiry form instead of raw mailto links`
+    4. `Menu and price updates by text message with dated screenshot receipts`
+    5. `Pre-holiday audit sweeps for hours and seasonal specials`
+    6. `Switch Kit link updates (Instagram bio, Google Business, table QR) after technical POS confirmation and a verified first live test order`
+  - Bottom Footnote: `Concept. No payment collected. No order transmitted. POS connection subject to technical confirmation.`
+
+---
+
+### J. The 12-Point Guest Journey Check — `src/components/GuestJourneyCheck.tsx`
+- **Visual Layout (`#guest-check`):** 7-column grouped interactive checklist (`The Handoff`, `Menu on a Phone`, `Price & Intake Consistency`) paired with a 5-column sticky live score card + optional annotated screenshot report form (`GuestViewForm`).
+- **Complete Verbatim Copy:**
+  - Kicker: `Self-Audit · Instant Score Without Contact`
+  - Headline (H2): `The 12-Point Guest Journey Check`
+  - Subtitle: `Open your own restaurant link on your phone and check off what passes today. Your guest-journey score updates live below with no form required.`
+  - **12 Checklist Prompts & Details:**
+    1. *The Handoff:* `Tapping Order keeps the guest on your own domain` — `The browser address bar stays on yourrestaurant.com instead of bouncing to a third-party URL.`
+    2. *The Handoff:* `The ordering screen matches your restaurant look and feel` — `Typography, palette, and header navigation stay consistent from homepage to checkout.`
+    3. *The Handoff:* `The Order link opens directly onto main food categories` — `Guests do not land on retail wine, gift cards, or beverage add-ons first.`
+    4. *The Handoff:* `Dish photography stays visible inside the ordering view` — `Menu cards do not strip your photography into empty gray placeholder boxes.`
+    5. *Menu on a Phone:* `Full menu loads as readable mobile HTML (zero PDF or image downloads)` — `No pinch-zoom PDFs, tiny compressed PNGs, or .docx files on 4G.`
+    6. *Menu on a Phone:* `Menu categories switch cleanly with thumb-sized tap targets` — `Guests can browse Starters, Mains, and Drinks without downloading multi-megabyte files.`
+    7. *Menu on a Phone:* `Seasonal specials and hours are current for today` — `No past-holiday banners or stale event flyers remain published on the live site.`
+    8. *Menu on a Phone:* `Phone number and street address work in one mobile tap` — `No dummy template phone numbers or unlinked plain-text addresses.`
+    9. *Price & Intake Consistency:* `Website menu prices match your linked checkout menu item for item` — `Your site PDF or HTML menu never quotes a different number than your POS checkout.`
+    10. *Price & Intake Consistency:* `You know exactly how third-party app prices compare to your own menu` — `You have checked your top 5 dishes across every channel a guest can open.`
+    11. *Price & Intake Consistency:* `Private dining & catering use a structured form instead of a raw mailto link` — `Guests submitting event inquiries never hit an empty email app draft or 404 route.`
+    12. *Price & Intake Consistency:* `Instagram bio and Google Business Order buttons point to your best guest path` — `Visitors coming from search or social land on your verified ordering view, not an old file.`
+  - **Live Score Panel & Guest-Side Score Bands:**
+    - Meta: `Live Guest-Side Score` | `[Dynamic Today Date]`
+    - Counter: `[X] / 12 passed`
+    - `0–4`: `Score Band: High Guest Friction` — `Guests encounter multiple handoff exits, file downloads, or unlinked info before completing a direct order.`
+    - `5–8`: `Score Band: Mixed Handoffs` — `Your main site communicates well, but specific mobile menu, parity, or checkout transitions break consistency.`
+    - `9–11`: `Score Band: Targeted Seam Gaps` — `Most of your guest journey holds together cleanly, with 1 to 4 targeted seam fixes left to clean up.`
+    - `12`: `Score Band: Consistent Guest Path` — `Every checked item stays readable, aligned, and domain-consistent from menu browse through order handoff.`
+  - **Optional Annotated Report Panel:**
+    - Headline (H3): `Want an Annotated Screenshot Report?`
+    - Subtext: `Optional: enter your restaurant link and contact below. I will inspect every unchecked item on a phone and send screenshots of what your guests see.`
+    - Submit Button: `Send my annotated report →`
+    - Reassurance: `Contact is only used to deliver your screenshot report. Zero spam, zero sales calls.`
+
+---
+
+### K. Final Concept Request Funnel — `src/components/FreeMockupFunnel.tsx`
+- **Visual Layout (`#free-mockup`):** Light `bg-stone-50` contrast band hosting the final 2-field `GuestViewForm`.
+- **Complete Verbatim Copy:**
+  - Kicker: `48-Hour Custom Preview · $0 Upfront`
+  - Headline (H2): `See Ordering Framed Inside Your Own Website.`
+  - Subtitle: `Send your website, Instagram, or Google Maps link and where to reach you. I will open it on a phone and build a working preview using your real dishes and menu prices.`
+  - Form Submit: `Show me my guest view →`
+  - Form Reassurance: `Concept. No payment collected. No order transmitted. POS connection subject to technical confirmation.`
+
+---
+
+### L. Floating Concierge — `src/components/InteractiveSalesGuide.tsx`
+- **Visual Layout:** Fixed bottom-left desktop helper (`hidden sm:block`, `h-11 rounded-full bg-[#0c1220] border-emerald-500/70`) synced with scroll position across all 8 landing sections (or diagnosis pages).
+- **Verbatim Labels & Section Messages:**
+  - Card Title: `Ridge Creative Walkthrough`
+  - Actions: `Next Section →` (or `Request Guest View →` on sub-routes), `Close`
+  - Floating Pill Preview Labels by Section:
+    - `hero`: `Keep your POS · $0 setup`
+    - `seam-demo`: `Test the three seams`
+    - `video-showcase`: `Watch the address bar`
+    - `what-changes`: `What stays untouched`
+    - `proof`: `Audit craft & founder contact`
+    - `offer`: `$0 setup · $99/month`
+    - `guest-check`: `Score your guest path`
+    - `free-mockup`: `Send link & contact`
+
+---
+
+### M. Footer — `src/components/Footer.tsx`
+- **Visual Layout:** Clean light `bg-stone-50` 3-column grid + bottom copyright bar.
+- **Complete Verbatim Copy:**
+  - Brand Block: `Ridge Creative Web Studio` — `Ordering layer built for independent U.S. restaurants. Keep your POS, kitchen, menu, and prices.` — `Direct inquiries: yoseph@ridgewebstudio.com`
+  - Column 2 (`Guest Journey Diagnosis`):
+    - `The Handoff · Order button exits your domain` (`/the-handoff`)
+    - `Menu on a Phone · PDF & image friction` (`/menu-on-a-phone`)
+    - `Price Consistency · Cross-channel mismatches` (`/price-consistency`)
+  - Column 3 (`Actions`):
+    - `The 12-Point Guest Journey Check` (`/#guest-check`)
+    - `$0 Setup · $99/Month Scope` (`/#offer`)
+    - `Request Your Guest View →` (`/#free-mockup`)
+  - Bottom Line: `© [Current Year] Ridge Creative Web Studio. All rights reserved.` | `Serving independent U.S. restaurants · Built by Yoseph Seleshi`
+
+---
+
+## 3. Interactive Seam Simulator (Phone Mockup) Breakdown
+
+Built in `src/components/InteractivePhoneMockup.tsx` without external UI kits.
+
+### CSS Chassis & Layout Geometry
+- **Outer Chassis:** `w-full max-w-[380px] bg-[#0d131f] border-[5px] border-slate-700/80 rounded-[38px] p-2.5 shadow-2xl`
+- **Inner Screen Bezel:** `relative bg-[#faf8f5] text-stone-900 rounded-[28px] pt-4 pb-4 px-3.5 min-h-[540px] flex flex-col justify-between overflow-hidden`
+- **Address Bar Chrome:** `bg-stone-200/80 rounded-xl px-2.5 py-1.5 mb-3 flex items-center justify-between gap-2 text-[11px] font-mono text-stone-700` displaying lock icon, simulated host URL (`[sampleDomain]/order` vs `[thirdPartyHost]`), and domain indicator (`Your domain` vs `Off-domain`).
+- **Tab Switcher:** 3-column segmented control (`grid-cols-3 gap-1 bg-stone-200/80 p-1 rounded-xl`) switching `Handoff`, `Phone Menu`, and `Price Check`.
+- **Home Indicator Bar:** `w-20 h-1 bg-stone-300 rounded-full mx-auto mt-2.5`
+
+### All Cuisine Presets & Menu Items (`src/data/siteData.ts`)
+Cart initializes **empty (`cart = []`)** and resets whenever the user switches cuisines.
+
+1. **Wood-Fired Bistro** (`oakandhearthbistro.com` / `order.thirdparty-pos.com/oak-hearth-104` / `OakHearth_Dinner_Menu_Final.pdf` — `14.5 MB PDF download`)
+   - `Herb-Roasted Half Chicken` — `$24.00` (`Mains`) — `Charred lemon, blistered fingerling potatoes, pan jus`
+   - `Smoked Ricotta Flatbread` — `$17.00` (`Shared`) — `Wood-oven blistered crust, roasted shallots, thyme`
+   - `Braised Short Rib Sandwich` — `$19.00` (`Handhelds`) — `Toasted brioche, aged cheddar, pickled mustard seed`
+   - *Price Check Rows (Website vs App):* `$24.00 / $27.50` · `$17.00 / $17.00` · `$19.00 / $21.25`
+2. **Coastal Seafood** (`harborpierkitchen.com` / `checkout.external-portal.net/harbor-pier` / `HarborPier_Menu_Scan.png` — `437px compressed image`)
+   - `Crispy Gulf Oyster Po-Boy` — `$18.00` (`Handhelds`) — `French loaf, shredded cabbage, house remoulade`
+   - `Pan-Seared Sea Scallops` — `$29.00` (`Mains`) — `Sweet corn puree, charred scallions, citrus butter`
+   - `Roasted Corn Chowder` — `$11.00` (`Starters`) — `Applewood bacon, fresh chives, oyster crackers`
+   - *Price Check Rows (Website vs App):* `$18.00 / $17.00` · `$29.00 / $33.00` · `$11.00 / $11.00`
+3. **Taco & Mezcal Kitchen** (`mesaverdekitchen.com` / `menus.external-app.io/mesa-verde` / `MesaVerde_Catering_Takeout.pdf` — `17.2 MB multi-page PDF`)
+   - `Smoked Brisket Tacos (3)` — `$16.00` (`Tacos`) — `Heirloom corn tortillas, pickled onion, salsa verde`
+   - `Charred Street Corn Bowl` — `$13.00` (`Sides`) — `Cotija cheese, lime crema, toasted ancho chili`
+   - `Guajillo Roasted Enchiladas` — `$21.00` (`Mains`) — `Pulled chicken, black beans, queso fresco`
+   - *Price Check Rows (Website vs App):* `$16.00 / $18.50` · `$13.00 / $13.00` · `$21.00 / $24.00`
+4. **Hearth & Skewer Grill** (`saffronhearthgrill.com` / `toast.external-checkout.com/saffron-hearth` / `SaffronHearth_Wine_List.docx` — `Word document download`)
+   - `Slow-Braised Lamb Rice Platter` — `$22.00` (`Mains`) — `Aromatic spiced rice, heirloom carrots, roasted garlic`
+   - `Hand-Folded Beef Dumplings (5)` — `$18.00` (`Mains`) — `Steamed pastry pockets, herb yogurt, cracked pepper`
+   - `Charred Eggplant & Walnut Salad` — `$12.00` (`Starters`) — `Roasted peppers, fresh dill, pomegranate reduction`
+   - *Price Check Rows (Website vs App):* `$22.00 / $23.75` · `$18.00 / $19.50` · `$12.00 / $12.00`
+
+### Styling of the "View Bag" Footer & Inline Checkout Drawer
+- **Footer Container:** Anchored at bottom of the `Handoff -> After (Ridge Layer)` tab (`mt-3 pt-2 border-t border-stone-200`), rendered inside `bg-stone-900 text-white rounded-xl p-2.5 flex items-center justify-between gap-2`.
+- **Left Indicator:** Square dark icon badge (`w-7 h-7 rounded-lg bg-stone-800 text-emerald-400`) with `ShoppingBag` icon + status lines (`Bag is empty` or `[N] item(s) selected` and `Subtotal: $[amount]` in `font-mono tabular-nums`).
+- **Right Button:** `bg-[#10b981] hover:bg-[#0da371] text-stone-950 text-[11px] font-bold px-3 py-1.5 rounded-lg` toggling `View Bag` / `Close Bag`.
+- **Bag Drawer & Inline Concept Checkout Panel:** Clicking `View Bag` opens `Order Concept Bag` (`absolute inset-x-3 bottom-3 top-14 bg-white border border-stone-300 rounded-2xl p-3.5 shadow-2xl`). Clicking `Review Concept Checkout` switches inside that drawer (zero `window.alert()`) to `Inline Concept Checkout Preview` summarizing selected item count, subtotal, target domain path (`[sampleDomain]/order`), and `Concept. No payment collected. No order transmitted. POS connection subject to technical confirmation.` with a `Back to Bag Items` button.
+
+---
+
+## 4. Data Flow & Integrations
+
+### Form Submissions (`GuestViewForm.tsx`)
+All four forms across the site (Hero Form, Main Funnel, Diagnosis Page Forms, and The 12-Point Guest Journey Check Optional Report) submit JSON via browser `fetch` `POST` to Formspree (`https://formspree.io/f/xwllbkpo`) with `Content-Type: application/json` and `Accept: application/json`:
+
+- **Payload Fields:**
+  - `link`: Website, Instagram, or Google Maps URL pasted by the owner
+  - `contact`: Email address or `@instagram` handle for delivery
+  - `seamTag`: `'general' | 'handoff' | 'menu' | 'price'`
+  - `source`: Specific origin string (e.g., `'Hero Guest View Form - Ridge Creative'`, `'Diagnosis Page (/the-handoff) - Ridge Creative'`, `'The 12-Point Guest Journey Check - Annotated Report'`, `'Main Concept Request Funnel - Ridge Creative'`)
+  - `extraPayload` (when submitted from the 12-Point Check): `checkScore` (`X/12`), `scoreBand`, and `uncheckedItems`
+  - `submittedAt`: ISO 8601 timestamp (`new Date().toISOString()`)
+- **State Persistence:** UI confirmation state persists indefinitely until the user explicitly clicks `Submit another restaurant` (no auto-reset timer; no `localStorage`, database, or backend server required).
+
+### Dynamic Date Generation
+- `getDynamicCaptureDate()` in `src/data/siteData.ts` formats `new Date()` via `Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' })` for the Address-Bar Proof card, Seam Simulator Price Check, Diagnosis Pages, Proof Card, and 12-Point Check panel — zero hardcoded dates anywhere in code.
+
+### External Links & Media Assets
+- **Hosted Concept Preview (`SocialProof.tsx`):** `https://foreign-grill.ridgewebstudio.com/` (linked without restaurant name in public copy and explicitly disclosed as uncommissioned: `not a client, no payment collected, no order transmitted`).
+- **Walkthrough Video (`HowItWorks.tsx`):** `https://res.cloudinary.com/yv51pkrh/video/upload/v1793629389/1102_1.mp4` using local poster asset `/og-address-bar.jpg`.
+- **Direct Email Fallback & Contact:** `mailto:yoseph@ridgewebstudio.com` across Hero, Form Error States, Proof, Offer, and Footer. All other CTAs and navigation resolve exclusively to internal SPA routes or on-page form targets.
+
+---
+
+## 5. SEO & Metadata
+
+Defined in `/index.html` and `/metadata.json`:
+
+- **Page `<title>`:** `Ridge Creative Web Studio | Keep Your POS. Make Ordering Feel Like Your Restaurant.`
+- **`<meta name="description">`:** `An ordering layer added to the restaurant website you already have. Your POS, kitchen, menu and prices stay exactly as they are. $0 setup, $99/month.`
+- **Favicon & Apple Touch Icon:** `/logo.png`
+- **Open Graph (`og:*`) Tags:**
+  - `og:type`: `website`
+  - `og:title`: `Ridge Creative Web Studio | Keep Your POS. Make Ordering Feel Like Your Restaurant.`
+  - `og:description`: `An ordering layer added to the restaurant website you already have. Your POS, kitchen, menu and prices stay exactly as they are. $0 setup, $99/month.`
+  - `og:image`: `/og-address-bar.jpg` (static 16:9 address-bar proof visual served from `/public/og-address-bar.jpg`)
+  - `og:url`: `https://ridgewebstudio.com`
+- **Twitter Card (`twitter:*`) Tags:**
+  - `twitter:card`: `summary_large_image`
+  - `twitter:title`: `Ridge Creative Web Studio | Keep Your POS. Make Ordering Feel Like Your Restaurant.`
+  - `twitter:description`: `An ordering layer added to the restaurant website you already have. Your POS, kitchen, menu and prices stay exactly as they are. $0 setup, $99/month.`
+  - `twitter:image`: `/og-address-bar.jpg`
+- **AI Studio `metadata.json`:**
+  - `name`: `Ridge Creative Web Studio`
+  - `description`: `Ordering layer added to your existing restaurant website. Keep your POS, kitchen, menu and prices. $0 setup, $99/month.`

@@ -27,7 +27,6 @@
   font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
 }
 
-/* Fallback aliases if any existing classes use font-outfit */
 .font-outfit {
   font-family: 'Playfair Display', Georgia, serif;
 }
@@ -54,22 +53,4 @@
 
 .glow-emerald-subtle:hover {
   box-shadow: 0 0 25px 0px rgba(16, 185, 129, 0.45);
-}
-
-/* Pulsing Badge Keyframes */
-@keyframes pulseGlow {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5);
-  }
-  50% {
-    opacity: 0.85;
-    transform: scale(1.02);
-    box-shadow: 0 0 12px 4px rgba(245, 158, 11, 0.3);
-  }
-}
-
-.animate-spot-pulse {
-  animation: pulseGlow 2.5s infinite ease-in-out;
 }

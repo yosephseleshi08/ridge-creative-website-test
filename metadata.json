@@ -1,6 +1,6 @@
 {
   "name": "Ridge Creative Web Studio",
-  "description": "Commission-free direct ordering websites for restaurants worldwide. Live in 48 hours. $0 setup.",
+  "description": "Ordering layer added to your existing restaurant website. Keep your POS, kitchen, menu and prices. $0 setup, $99/month.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

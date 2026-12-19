@@ -1,97 +1,106 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
 import React from 'react';
-import { InstagramIcon, FacebookIcon, GmailIcon } from './SocialIcons';
+import { ExternalLink, Mail } from 'lucide-react';
+import { getDynamicCaptureDate } from '../data/siteData';
 
 export function SocialProof() {
+  const captureDate = getDynamicCaptureDate();
+
+  const scrollToFunnel = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    const el = document.getElementById('free-mockup');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
-    <section className="py-16 sm:py-24 bg-white text-stone-900 border-t border-stone-200 font-dmsans">
-      <div className="max-w-6xl mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
-          
-          {/* Left Column: Stat Card on White Background with Green Border for Contrast */}
-          <div className="md:col-span-4 w-full">
-            <div className="bg-white border-2 border-emerald-500/60 rounded-3xl p-8 sm:p-10 flex flex-col justify-center items-start shadow-xl shadow-stone-200/60">
-              <span className="font-playfair font-black text-6xl sm:text-7xl text-[#10b981] tracking-tight leading-none mb-3 drop-shadow-sm">
-                7+
-              </span>
-              <p className="text-stone-700 text-base sm:text-lg font-bold">
-                Restaurant websites built.
+    <section
+      id="proof"
+      className="py-16 sm:py-24 bg-white text-stone-900 border-t border-stone-200 font-dmsans scroll-mt-20"
+    >
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left 5 Cols: Hosted Concept Preview Card */}
+          <div className="lg:col-span-5 w-full">
+            <div className="bg-stone-50 border border-stone-200 rounded-3xl p-6 sm:p-8 space-y-5 text-left">
+              <p className="text-xs font-mono text-emerald-800 font-semibold">
+                Hosted Concept Reference · Updated {captureDate}
               </p>
-              <p className="text-xs text-stone-500 mt-1 font-medium">
-                100% commission-free results
+
+              <h3 className="font-playfair font-extrabold text-2xl sm:text-3xl text-stone-950 leading-snug">
+                Inspect a Real Custom Ordering Layer Concept
+              </h3>
+
+              <p className="text-sm sm:text-base text-stone-700 leading-relaxed">
+                Built from an existing independent restaurant’s public menu and photography in roughly 24 hours — preserving their POS setup while placing ordering inside their own look and address-bar frame.
               </p>
+
+              <div className="bg-white border border-stone-200 rounded-2xl p-4 space-y-1">
+                <p className="text-xs font-bold uppercase tracking-wider text-stone-800">
+                  Disclosure
+                </p>
+                <p className="text-xs text-stone-600 leading-relaxed">
+                  Uncommissioned concept preview — not a client, no payment collected, no order transmitted. POS connection subject to technical confirmation.
+                </p>
+              </div>
+
+              <a
+                href="https://foreign-grill.ridgewebstudio.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full min-h-[44px] px-5 py-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                <span>Open Hosted Concept Preview</span>
+                <ExternalLink className="w-4 h-4 shrink-0" />
+              </a>
             </div>
           </div>
 
-          {/* Right Column: Bio & Social Handles with dark text on white */}
-          <div className="md:col-span-8 flex flex-col items-start text-left">
-            {/* Kicker */}
-            <div className="flex items-center gap-2.5 mb-3">
-              <div className="w-5 h-[2px] bg-emerald-600" aria-hidden="true" />
-              <span className="text-xs font-bold tracking-widest uppercase text-emerald-700">
-                THE PERSON BEHIND THE STUDIO
-              </span>
-            </div>
-
-            {/* Headline in Playfair Display */}
-            <h2 className="font-playfair font-extrabold text-3xl sm:text-4xl lg:text-5xl text-stone-950 tracking-tight mb-4">
-              Built by Yoseph Seleshi
-            </h2>
-
-            {/* Bio text in high-contrast dark text */}
-            <p className="text-stone-700 text-base sm:text-lg leading-relaxed max-w-2xl mb-8">
-              Founder & Lead Designer at Ridge Creative Web Studio. I’ve built 7+ restaurant websites that help owners keep 100% of their online revenue without paying a cent to third-party delivery apps.
+          {/* Right 7 Cols: Audit Discipline & Founder Bio */}
+          <div className="lg:col-span-7 flex flex-col items-start text-left space-y-5">
+            <p className="text-xs sm:text-sm font-bold tracking-widest uppercase text-emerald-800">
+              Audit Discipline &amp; Direct Accountability
             </p>
 
-            {/* Real Social Icons Row (Authentic Colored SVGs on clean light buttons) */}
-            <div className="flex items-center gap-3">
-              {/* Instagram */}
-              <a
-                href="https://www.instagram.com/ridge_creative_/?hl=en"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Follow Ridge Creative on Instagram"
-                className="w-12 h-12 rounded-2xl bg-stone-100 hover:bg-white border border-stone-200 hover:border-emerald-500 flex items-center justify-center p-2.5 transition-all hover:scale-105 shadow-sm hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer"
-              >
-                <InstagramIcon className="w-full h-full" />
-              </a>
+            <h2 className="font-playfair font-extrabold text-3xl sm:text-4xl lg:text-5xl text-stone-950 tracking-tight leading-[1.1] text-balance">
+              Built by Yoseph Seleshi. One Person From Audit to Support.
+            </h2>
 
-              {/* Facebook */}
-              <a
-                href="https://web.facebook.com/profile.php?id=61563444573166"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Connect with Ridge Creative on Facebook"
-                className="w-12 h-12 rounded-2xl bg-stone-100 hover:bg-white border border-stone-200 hover:border-emerald-500 flex items-center justify-center p-2.5 transition-all hover:scale-105 shadow-sm hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer"
-              >
-                <FacebookIcon className="w-full h-full" />
-              </a>
+            <p className="text-stone-700 text-base sm:text-lg leading-relaxed">
+              After manually inspecting over 235 independent U.S. restaurant websites on mobile phones, the same pattern appeared repeatedly: capable kitchens and good websites let down by the handoff between pages, PDFs, and outside checkouts.
+            </p>
 
-              {/* Email (Gmail logo, directed to yoseph@ridgewebstudio.com) */}
+            <p className="text-stone-700 text-base sm:text-lg leading-relaxed">
+              Ridge Creative is intentionally solo. The person who opens your restaurant site on a phone and builds your 48-hour preview is the same person who answers your text when a menu price changes on Friday afternoon — and the same person who texts back a dated screenshot when it is live.
+            </p>
+
+            <div className="w-full pt-4 border-t border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1 min-w-0">
+                <p className="text-xs font-bold uppercase tracking-wider text-stone-500">
+                  Direct Founder Contact
+                </p>
+                <a
+                  href="mailto:yoseph@ridgewebstudio.com"
+                  className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-stone-900 hover:text-emerald-800 underline underline-offset-4 break-all transition-colors"
+                >
+                  <Mail className="w-4 h-4 shrink-0 text-emerald-700" />
+                  <span>yoseph@ridgewebstudio.com</span>
+                </a>
+              </div>
+
               <a
-                href="mailto:yoseph@ridgewebstudio.com"
-                aria-label="Email Yoseph Seleshi at yoseph@ridgewebstudio.com"
-                className="w-12 h-12 rounded-2xl bg-stone-100 hover:bg-white border border-stone-200 hover:border-emerald-500 flex items-center justify-center p-2.5 transition-all hover:scale-105 shadow-sm hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer"
+                href="#free-mockup"
+                onClick={scrollToFunnel}
+                className="min-h-[44px] px-6 py-3 rounded-xl bg-[#10b981] hover:bg-[#0da371] text-stone-950 font-bold text-sm inline-flex items-center justify-center shrink-0 transition-colors"
               >
-                <GmailIcon className="w-full h-full" />
+                Show me my guest view →
               </a>
             </div>
 
-            {/* Direct contact info display */}
-            <div className="mt-4">
-              <a 
-                href="mailto:yoseph@ridgewebstudio.com" 
-                className="text-xs text-stone-600 hover:text-emerald-700 transition-colors font-mono font-medium underline underline-offset-4"
-              >
-                yoseph@ridgewebstudio.com
-              </a>
-            </div>
+            <p className="text-xs text-stone-500 leading-relaxed">
+              Concept. No payment collected. No order transmitted. POS connection subject to technical confirmation.
+            </p>
           </div>
-
         </div>
       </div>
     </section>

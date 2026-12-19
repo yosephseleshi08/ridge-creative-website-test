@@ -1,76 +1,119 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
 import React, { useState, useEffect } from 'react';
-import { X, ChevronUp, Sparkles, ArrowRight } from 'lucide-react';
+import { X, ChevronUp } from 'lucide-react';
+import { RoutePath } from '../data/siteData';
 
-export type SectionKey = 'hero' | 'the-math' | 'how-it-works' | 'pricing' | 'free-mockup';
+export type LandingSectionKey =
+  | 'hero'
+  | 'seam-demo'
+  | 'video-showcase'
+  | 'what-changes'
+  | 'proof'
+  | 'offer'
+  | 'guest-check'
+  | 'free-mockup';
 
-interface GuideContent {
-  sectionName: string;
+interface GuideEntry {
   pillPreview: string;
-  fullMessage: string;
-  targetId: string;
-  nextSectionKey: SectionKey;
+  sectionLabel: string;
+  message: string;
+  nextSectionId: LandingSectionKey;
 }
 
-const GUIDE_DATA: Record<SectionKey, GuideContent> = {
+const LANDING_GUIDE: Record<LandingSectionKey, GuideEntry> = {
   hero: {
-    sectionName: 'Executive Overview',
-    pillPreview: '👋 Meet Your Digital Concierge',
-    fullMessage: 'Welcome. I build custom restaurant websites that save you 30% on every order. Scroll down to see the math, or paste your link below for a free mockup.',
-    targetId: 'the-math',
-    nextSectionKey: 'the-math',
+    pillPreview: 'Keep your POS · $0 setup',
+    sectionLabel: 'Overview',
+    message:
+      'Keep your POS, kitchen, menu, and prices. Inspect the simulator below or send your link for a 48-hour preview on your own domain.',
+    nextSectionId: 'seam-demo',
   },
-  'the-math': {
-    sectionName: 'The Reality of a $50 Order',
-    pillPreview: '📊 The Reality of a $50 Order',
-    fullMessage: "Here is the reality of a $50 order. DoorDash takes $15. My system takes $0. That's $15 back in your pocket every time a customer orders directly.",
-    targetId: 'how-it-works',
-    nextSectionKey: 'how-it-works',
+  'seam-demo': {
+    pillPreview: 'Test the three seams',
+    sectionLabel: 'Interactive Simulator',
+    message:
+      'Switch cuisines to inspect domain continuity, mobile HTML menus vs. PDFs, and cross-channel menu pricing.',
+    nextSectionId: 'video-showcase',
   },
-  'how-it-works': {
-    sectionName: 'Three Simple Steps',
-    pillPreview: '⚙️ Three Simple Launch Steps',
-    fullMessage: "Three steps: 1. DM 'Website'. 2. I build your free mockup in 48 hours. 3. You launch and keep 100% of profits.",
-    targetId: 'pricing',
-    nextSectionKey: 'pricing',
+  'video-showcase': {
+    pillPreview: 'Watch the address bar',
+    sectionLabel: 'Walkthrough & Diagnosis',
+    message:
+      'Watch the 15-second address-bar walkthrough or select which guest seam matches your current site.',
+    nextSectionId: 'what-changes',
   },
-  pricing: {
-    sectionName: 'Founding Partner Tier',
-    pillPreview: '💎 Founding Partner Tier',
-    fullMessage: 'Founding Partner tier: $0 setup, $99/mo. No contracts. Cancel anytime.',
-    targetId: 'free-mockup',
-    nextSectionKey: 'free-mockup',
+  'what-changes': {
+    pillPreview: 'What stays untouched',
+    sectionLabel: 'Scope & Service Habits',
+    message:
+      'Your POS and staff workflow remain intact while your domain, mobile menu, and text-based updates stay consistent.',
+    nextSectionId: 'proof',
+  },
+  proof: {
+    pillPreview: 'Audit craft & founder contact',
+    sectionLabel: 'Hosted Concept & Founder',
+    message:
+      'Inspect the uncommissioned concept preview or reach Yoseph directly at yoseph@ridgewebstudio.com.',
+    nextSectionId: 'offer',
+  },
+  offer: {
+    pillPreview: '$0 setup · $99/month',
+    sectionLabel: 'One Straightforward Scope',
+    message:
+      '$0 setup and $99/month, billed only after technical POS confirmation and a verified first live test order.',
+    nextSectionId: 'guest-check',
+  },
+  'guest-check': {
+    pillPreview: 'Score your guest path',
+    sectionLabel: '12-Point Guest Check',
+    message:
+      'Check off what passes on your phone today for an instant score, or optionally request an annotated screenshot report.',
+    nextSectionId: 'free-mockup',
   },
   'free-mockup': {
-    sectionName: '48-Hour Custom Mockup',
-    pillPreview: '🚀 48-Hour Custom Mockup',
-    fullMessage: 'Paste your restaurant link below. I\'ll build a custom mockup in 48 hours. No email, no card required.',
-    targetId: 'hero',
-    nextSectionKey: 'hero',
+    pillPreview: 'Send link & contact',
+    sectionLabel: '48-Hour Preview Request',
+    message:
+      'Paste your restaurant link and delivery contact to receive your custom concept preview in 48 hours.',
+    nextSectionId: 'hero',
   },
 };
 
-export function InteractiveSalesGuide() {
-  const [activeSection, setActiveSection] = useState<SectionKey>('hero');
+const SECTION_ORDER: LandingSectionKey[] = [
+  'hero',
+  'seam-demo',
+  'video-showcase',
+  'what-changes',
+  'proof',
+  'offer',
+  'guest-check',
+  'free-mockup',
+];
+
+interface InteractiveSalesGuideProps {
+  currentRoute: RoutePath;
+  onNavigate: (route: RoutePath, hash?: string) => void;
+}
+
+export function InteractiveSalesGuide({
+  currentRoute,
+  onNavigate,
+}: InteractiveSalesGuideProps) {
+  const [activeSection, setActiveSection] = useState<LandingSectionKey>('hero');
   const [isExpanded, setIsExpanded] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const sectionKeys: SectionKey[] = ['hero', 'the-math', 'how-it-works', 'free-mockup', 'pricing'];
-      const scrollPosition = window.scrollY + window.innerHeight * 0.35;
+    if (currentRoute !== '/') {
+      return;
+    }
 
-      let detected: SectionKey = 'hero';
-      for (const key of sectionKeys) {
+    const handleScroll = () => {
+      const scrollPosition = window.scrollY + window.innerHeight * 0.35;
+      let detected: LandingSectionKey = 'hero';
+
+      for (const key of SECTION_ORDER) {
         const el = document.getElementById(key);
-        if (el) {
-          const top = el.offsetTop;
-          if (scrollPosition >= top) {
-            detected = key;
-          }
+        if (el && scrollPosition >= el.offsetTop) {
+          detected = key;
         }
       }
       setActiveSection(detected);
@@ -79,78 +122,92 @@ export function InteractiveSalesGuide() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [currentRoute]);
 
-  const currentGuide = GUIDE_DATA[activeSection] || GUIDE_DATA.hero;
+  const isLanding = currentRoute === '/';
+  const currentGuide = LANDING_GUIDE[activeSection] || LANDING_GUIDE.hero;
 
-  const handleContinueTour = () => {
-    const targetElement = document.getElementById(currentGuide.targetId);
-    if (targetElement) {
-      targetElement.scrollIntoView({ behavior: 'smooth' });
+  const pillLabel = isLanding
+    ? currentGuide.pillPreview
+    : currentRoute === '/the-handoff'
+    ? 'Seam 01 · Checkout Handoff'
+    : currentRoute === '/menu-on-a-phone'
+    ? 'Seam 02 · Mobile Menu Format'
+    : 'Seam 03 · Price Consistency';
+
+  const cardMessage = isLanding
+    ? currentGuide.message
+    : 'Send your restaurant link below to receive a 48-hour custom preview focused on this seam using your real menu and prices.';
+
+  const handlePrimaryAction = () => {
+    if (isLanding) {
+      const el = document.getElementById(currentGuide.nextSectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else {
+      const formEl = document.getElementById('diagnosis-form');
+      if (formEl) {
+        formEl.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        onNavigate('/', 'free-mockup');
+      }
     }
   };
 
   return (
-    <aside 
-      aria-label="Interactive Executive Brief"
-      className="fixed bottom-5 left-5 z-50 font-dmsans select-none"
+    <aside
+      aria-label="Ridge Creative Walkthrough"
+      className="hidden sm:block fixed bottom-5 left-5 z-50 font-dmsans select-none"
     >
-      {/* Expanded Active Guide Card */}
       {isExpanded && (
-        <div 
-          className="mb-3 w-[320px] sm:w-[380px] bg-[#0c1220] border-2 border-emerald-500 rounded-3xl p-5 shadow-[0_20px_50px_rgba(0,0,0,0.85)] text-white backdrop-blur-xl animate-in fade-in slide-in-from-bottom-3 duration-200"
-          style={{ boxShadow: '0 10px 35px rgba(0,0,0,0.7), 0 0 25px rgba(16,185,129,0.2)' }}
-        >
-          {/* Card Header */}
-          <div className="flex items-start justify-between pb-3 mb-3 border-b border-slate-800">
+        <div className="mb-3 w-[340px] bg-[#0c1220] border border-emerald-500/70 rounded-2xl p-5 shadow-2xl text-white text-left space-y-4">
+          <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-full overflow-hidden border border-emerald-400 shrink-0 shadow-sm shadow-emerald-500/20">
+              <div className="w-8 h-8 rounded-full overflow-hidden border border-emerald-400/70 shrink-0">
                 <img
-                  src="https://i.ibb.co/4RCrTtgq/asset-1792214975663lqprujpso.jpg"
-                  alt="Yoseph Seleshi Logo"
+                  src="/logo.png"
+                  alt="Ridge Creative Logo"
                   className="w-full h-full object-cover"
                 />
               </div>
-              <div className="flex flex-col text-left">
-                <span className="font-playfair font-bold text-sm sm:text-base text-white leading-tight">
-                  The Ridge Creative Walkthrough
-                </span>
-                <span className="text-[11px] text-slate-300 italic mt-0.5 leading-snug">
-                  A guided tour of your new commission-free storefront.
-                </span>
-                <span className="text-[10px] text-emerald-400 font-semibold uppercase tracking-wider mt-1">
-                  {currentGuide.sectionName}
-                </span>
+              <div>
+                <h4 className="font-playfair font-bold text-sm text-white leading-tight">
+                  Ridge Creative Walkthrough
+                </h4>
+                <p className="text-[11px] font-mono text-emerald-400 mt-0.5">
+                  {isLanding ? currentGuide.sectionLabel : 'Diagnosis View'}
+                </p>
               </div>
             </div>
 
             <button
+              type="button"
               onClick={() => setIsExpanded(false)}
-              className="w-7 h-7 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer shrink-0 ml-2"
+              className="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer transition-colors"
               aria-label="Close walkthrough"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          {/* Guide Message Body */}
-          <p className="text-slate-200 text-xs sm:text-sm leading-relaxed mb-4 text-left">
-            {currentGuide.fullMessage}
+          <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            {cardMessage}
           </p>
 
-          {/* Action Buttons */}
-          <div className="flex items-center gap-2 pt-1">
+          <div className="flex items-center gap-2">
             <button
-              onClick={handleContinueTour}
-              className="flex-1 bg-[#10b981] hover:bg-[#0da371] text-stone-950 font-bold text-xs py-2.5 px-5 rounded-xl transition cursor-pointer shadow-md shadow-emerald-500/20 active:scale-95 flex items-center justify-center gap-1.5"
+              type="button"
+              onClick={handlePrimaryAction}
+              className="flex-1 min-h-[38px] px-4 py-2 rounded-xl bg-[#10b981] hover:bg-[#0da371] text-stone-950 font-bold text-xs transition-colors cursor-pointer"
             >
-              <span>Continue Tour</span>
-              <span>→</span>
+              {isLanding ? 'Next Section →' : 'Request Guest View →'}
             </button>
 
             <button
+              type="button"
               onClick={() => setIsExpanded(false)}
-              className="text-xs text-slate-400 hover:text-white px-3 py-2.5 rounded-xl hover:bg-slate-800 transition cursor-pointer"
+              className="min-h-[38px] px-3 py-2 rounded-xl text-xs text-slate-300 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
             >
               Close
             </button>
@@ -158,40 +215,28 @@ export function InteractiveSalesGuide() {
         </div>
       )}
 
-      {/* Floating Pill Guide (48px height, 50px border-radius, emerald border, dark slate bg) */}
       <button
+        type="button"
         onClick={() => setIsExpanded(!isExpanded)}
-        style={{
-          boxShadow: '0 10px 30px rgba(0,0,0,0.5), 0 0 15px rgba(16,185,129,0.25)',
-        }}
-        className="h-12 rounded-[50px] bg-[#0c1220] hover:bg-[#11192b] border border-emerald-500 text-white pl-1.5 pr-4 flex items-center gap-2.5 transition-all hover:scale-102 active:scale-98 cursor-pointer group"
         aria-expanded={isExpanded}
-        aria-label="Toggle Ridge Creative digital concierge walkthrough"
+        aria-label="Toggle Ridge Creative Walkthrough"
+        className="h-11 rounded-full bg-[#0c1220] hover:bg-[#11192b] border border-emerald-500/70 text-white pl-1.5 pr-3.5 flex items-center gap-2.5 shadow-xl transition-colors cursor-pointer"
       >
-        {/* Real Logo in circle */}
-        <div className="w-8 h-8 rounded-full overflow-hidden border border-emerald-400/80 shrink-0 shadow-sm">
+        <div className="w-8 h-8 rounded-full overflow-hidden border border-emerald-400/70 shrink-0">
           <img
-            src="https://i.ibb.co/4RCrTtgq/asset-1792214975663lqprujpso.jpg"
+            src="/logo.png"
             alt="Ridge Creative Logo"
             className="w-full h-full object-cover"
           />
         </div>
-
-        {/* Dynamic Guide Text */}
-        <div className="flex items-center gap-2 text-left">
-          <span className="text-xs sm:text-sm font-medium text-slate-100 max-w-[200px] sm:max-w-[260px] truncate">
-            {currentGuide.pillPreview}
-          </span>
-          <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-full">
-            <Sparkles className="w-2.5 h-2.5 text-emerald-400" />
-            Concierge
-          </span>
-        </div>
-
-        {/* Chevron Indicator */}
-        <div className="ml-0.5 w-5 h-5 rounded-full bg-slate-800 text-emerald-400 flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-slate-950 transition-colors">
-          <ChevronUp className={`w-3.5 h-3.5 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
-        </div>
+        <span className="text-xs font-medium text-slate-100 whitespace-nowrap">
+          {pillLabel}
+        </span>
+        <ChevronUp
+          className={`w-3.5 h-3.5 text-emerald-400 transition-transform duration-200 ${
+            isExpanded ? 'rotate-180' : ''
+          }`}
+        />
       </button>
     </aside>
   );
