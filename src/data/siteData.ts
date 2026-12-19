@@ -1,461 +1,270 @@
 export type RoutePath =
   | '/'
+  | '/check'
   | '/the-handoff'
   | '/menu-on-a-phone'
-  | '/price-consistency';
+  | '/price-consistency'
+  | '/privacy';
 
-export type SeamTag = 'general' | 'handoff' | 'menu' | 'price';
+export const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xwllbkpo';
+export const CONTACT_EMAIL = 'yoseph@ridgewebstudio.com';
 
-export function getDynamicCaptureDate(): string {
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  }).format(new Date());
-}
+// Leave empty to hide the WhatsApp row completely in the About section.
+export const WHATSAPP_PHONE = '';
 
-export interface CuisineMenuItem {
-  id: string;
-  name: string;
-  price: number;
-  category: string;
-  desc: string;
-}
+export const LEAD_STORAGE_KEY = 'ridge_creative_lead_submission_v1';
 
-export interface CuisinePriceRow {
-  dish: string;
-  websitePrice: string;
-  appPrice: string;
-}
-
-export interface CuisinePreset {
+export interface PriceItem {
   id: string;
   label: string;
-  restaurantName: string;
-  sampleDomain: string;
-  thirdPartyHost: string;
-  pdfFilename: string;
-  pdfSizeLabel: string;
-  exitFriction: string;
-  items: CuisineMenuItem[];
-  priceRows: CuisinePriceRow[];
-}
-
-export const CUISINE_PRESETS: CuisinePreset[] = [
-  {
-    id: 'wood-fired-bistro',
-    label: 'Wood-Fired Bistro',
-    restaurantName: 'Oak & Hearth Bistro',
-    sampleDomain: 'oakandhearthbistro.com',
-    thirdPartyHost: 'order.thirdparty-pos.com/oak-hearth-104',
-    pdfFilename: 'OakHearth_Dinner_Menu_Final.pdf',
-    pdfSizeLabel: '14.5 MB PDF download',
-    exitFriction:
-      'Your site navigation disappears and the external portal opens directly on Retail Wine & Beverages instead of dinner mains.',
-    items: [
-      {
-        id: 'wfb-1',
-        name: 'Herb-Roasted Half Chicken',
-        price: 24,
-        category: 'Mains',
-        desc: 'Charred lemon, blistered fingerling potatoes, pan jus',
-      },
-      {
-        id: 'wfb-2',
-        name: 'Smoked Ricotta Flatbread',
-        price: 17,
-        category: 'Shared',
-        desc: 'Wood-oven blistered crust, roasted shallots, thyme',
-      },
-      {
-        id: 'wfb-3',
-        name: 'Braised Short Rib Sandwich',
-        price: 19,
-        category: 'Handhelds',
-        desc: 'Toasted brioche, aged cheddar, pickled mustard seed',
-      },
-    ],
-    priceRows: [
-      { dish: 'Herb-Roasted Half Chicken', websitePrice: '$24.00', appPrice: '$27.50' },
-      { dish: 'Smoked Ricotta Flatbread', websitePrice: '$17.00', appPrice: '$17.00' },
-      { dish: 'Braised Short Rib Sandwich', websitePrice: '$19.00', appPrice: '$21.25' },
-    ],
-  },
-  {
-    id: 'coastal-seafood',
-    label: 'Coastal Seafood',
-    restaurantName: 'Harbor Pier Kitchen',
-    sampleDomain: 'harborpierkitchen.com',
-    thirdPartyHost: 'checkout.external-portal.net/harbor-pier',
-    pdfFilename: 'HarborPier_Menu_Scan.png',
-    pdfSizeLabel: '437px compressed image',
-    exitFriction:
-      'Your coastal palette vanishes on handoff and dish photos are replaced by generic gray placeholder boxes.',
-    items: [
-      {
-        id: 'cs-1',
-        name: 'Crispy Gulf Oyster Po-Boy',
-        price: 18,
-        category: 'Handhelds',
-        desc: 'French loaf, shredded cabbage, house remoulade',
-      },
-      {
-        id: 'cs-2',
-        name: 'Pan-Seared Sea Scallops',
-        price: 29,
-        category: 'Mains',
-        desc: 'Sweet corn puree, charred scallions, citrus butter',
-      },
-      {
-        id: 'cs-3',
-        name: 'Roasted Corn Chowder',
-        price: 11,
-        category: 'Starters',
-        desc: 'Applewood bacon, fresh chives, oyster crackers',
-      },
-    ],
-    priceRows: [
-      { dish: 'Crispy Gulf Oyster Po-Boy', websitePrice: '$18.00', appPrice: '$17.00' },
-      { dish: 'Pan-Seared Sea Scallops', websitePrice: '$29.00', appPrice: '$33.00' },
-      { dish: 'Roasted Corn Chowder', websitePrice: '$11.00', appPrice: '$11.00' },
-    ],
-  },
-  {
-    id: 'taco-mezcal',
-    label: 'Taco & Mezcal Kitchen',
-    restaurantName: 'Mesa Verde Kitchen',
-    sampleDomain: 'mesaverdekitchen.com',
-    thirdPartyHost: 'menus.external-app.io/mesa-verde',
-    pdfFilename: 'MesaVerde_Catering_Takeout.pdf',
-    pdfSizeLabel: '17.2 MB multi-page PDF',
-    exitFriction:
-      'Guests tapping Order leave your domain completely and hit a generic sign-in wall before browsing tacos or enchiladas.',
-    items: [
-      {
-        id: 'tm-1',
-        name: 'Smoked Brisket Tacos (3)',
-        price: 16,
-        category: 'Tacos',
-        desc: 'Heirloom corn tortillas, pickled onion, salsa verde',
-      },
-      {
-        id: 'tm-2',
-        name: 'Charred Street Corn Bowl',
-        price: 13,
-        category: 'Sides',
-        desc: 'Cotija cheese, lime crema, toasted ancho chili',
-      },
-      {
-        id: 'tm-3',
-        name: 'Guajillo Roasted Enchiladas',
-        price: 21,
-        category: 'Mains',
-        desc: 'Pulled chicken, black beans, queso fresco',
-      },
-    ],
-    priceRows: [
-      { dish: 'Smoked Brisket Tacos (3)', websitePrice: '$16.00', appPrice: '$18.50' },
-      { dish: 'Charred Street Corn Bowl', websitePrice: '$13.00', appPrice: '$13.00' },
-      { dish: 'Guajillo Roasted Enchiladas', websitePrice: '$21.00', appPrice: '$24.00' },
-    ],
-  },
-  {
-    id: 'hearth-skewer-grill',
-    label: 'Hearth & Skewer Grill',
-    restaurantName: 'Saffron Hearth Grill',
-    sampleDomain: 'saffronhearthgrill.com',
-    thirdPartyHost: 'toast.external-checkout.com/saffron-hearth',
-    pdfFilename: 'SaffronHearth_Wine_List.docx',
-    pdfSizeLabel: 'Word document download',
-    exitFriction:
-      'Dinner guests tapping Order Online are bounced onto an off-domain portal with unmapped dish photos and missing hours.',
-    items: [
-      {
-        id: 'hsg-1',
-        name: 'Slow-Braised Lamb Rice Platter',
-        price: 22,
-        category: 'Mains',
-        desc: 'Aromatic spiced rice, heirloom carrots, roasted garlic',
-      },
-      {
-        id: 'hsg-2',
-        name: 'Hand-Folded Beef Dumplings (5)',
-        price: 18,
-        category: 'Mains',
-        desc: 'Steamed pastry pockets, herb yogurt, cracked pepper',
-      },
-      {
-        id: 'hsg-3',
-        name: 'Charred Eggplant & Walnut Salad',
-        price: 12,
-        category: 'Starters',
-        desc: 'Roasted peppers, fresh dill, pomegranate reduction',
-      },
-    ],
-    priceRows: [
-      { dish: 'Slow-Braised Lamb Rice Platter', websitePrice: '$22.00', appPrice: '$23.75' },
-      { dish: 'Hand-Folded Beef Dumplings (5)', websitePrice: '$18.00', appPrice: '$19.50' },
-      { dish: 'Charred Eggplant & Walnut Salad', websitePrice: '$12.00', appPrice: '$12.00' },
-    ],
-  },
-];
-
-export interface DiagnosisPattern {
-  title: string;
-  description: string;
+  price: string;
   note: string;
 }
 
-export interface DiagnosisRouteContent {
-  route: Exclude<RoutePath, '/'>;
-  seamTag: Exclude<SeamTag, 'general'>;
-  kicker: string;
-  headline: string;
-  subheadline: string;
-  scenario: string;
-  patterns: DiagnosisPattern[];
-  untouched: string[];
-  changes: string[];
-  shortTitle: string;
-  shortDesc: string;
-}
-
-export const DIAGNOSIS_ROUTES: Record<Exclude<RoutePath, '/'>, DiagnosisRouteContent> = {
-  '/the-handoff': {
-    route: '/the-handoff',
-    seamTag: 'handoff',
-    kicker: 'Seam 01 · Checkout Handoff',
-    headline: 'Your Website Ends Where Ordering Begins.',
-    subheadline:
-      'Your site looks like your restaurant. The second a guest taps Order, the address bar jumps to an outside portal that drops your branding, your navigation, or your food photos.',
-    scenario:
-      'A diner taps Order Online expecting the dining room experience they just browsed — instead, the browser opens an outside URL landing on beverages, retail bottles, or gray placeholder cards.',
-    patterns: [
-      {
-        title: 'Pattern A · Outside Domain Exit',
-        description:
-          'Homepage lives on the restaurant domain; both Order Online and Gift Cards open an external checkout domain.',
-        note: 'Observed across independent restaurants using agency-built homepages paired with standard POS checkouts.',
-      },
-      {
-        title: 'Pattern B · Wrong First Category',
-        description:
-          'Guest taps Order Takeout and lands directly on Retail Wine, Bubbles, or N/A Beverages before seeing any entree.',
-        note: 'Observed in multiple audited full-service kitchens with high-craft dinner menus.',
-      },
-      {
-        title: 'Pattern C · Stripped Food Photography',
-        description:
-          'Rich editorial food photos on the homepage vanish on the ordering screen into generic gray boxes or stock icons.',
-        note: 'Observed when POS item photos are left unmapped during initial template setup.',
-      },
-    ],
-    untouched: [
-      'Your existing POS terminal and kitchen printer queue stay exactly as they are',
-      'Your staff keeps the same workflow and training — zero second tablet',
-      'Your menu pricing and existing vendor accounts remain untouched',
-    ],
-    changes: [
-      'Ordering lives on a custom layer styled to match your existing website',
-      'Guests browse food categories with real dish cards on your own address bar',
-      'Live links switch only after technical confirmation and a verified first test order',
-    ],
-    shortTitle: 'The Handoff',
-    shortDesc: 'Order button exits your domain',
-  },
-  '/menu-on-a-phone': {
-    route: '/menu-on-a-phone',
-    seamTag: 'menu',
-    kicker: 'Seam 02 · Mobile Menu Format',
-    headline: 'A Phone Is Not a Filing Cabinet.',
-    subheadline:
-      'Guests open your menu standing on a sidewalk over cellular data. If your menu forces a 15 MB PDF download, a compressed PNG, or a desktop file link, most of the screen turns into pinching and squinting.',
-    scenario:
-      'A guest taps Dinner Menu on a phone and gets a file download dialog, a blurry 437-pixel image, or five separate category tabs that each trigger another PDF.',
-    patterns: [
-      {
-        title: 'Pattern A · Multi-Megabyte PDF Tabs',
-        description:
-          'Every menu category button triggers a separate 9 MB to 17 MB PDF download on a phone screen.',
-        note: 'Observed even on websites built by specialized hospitality platforms.',
-      },
-      {
-        title: 'Pattern B · Low-Resolution Image Scans',
-        description:
-          'Menu embedded as a narrow 437px screenshot or dated JPEG from years ago.',
-        note: 'Observed across neighborhood spots where updating a graphic requires calling an old designer.',
-      },
-      {
-        title: 'Pattern C · Dead Files & Unlinked Document Downloads',
-        description:
-          'Menu links pointing to .docx wine lists, broken routes, or local desktop file paths.',
-        note: 'Observed in real audits where nobody inspected the mobile click path end to end.',
-      },
-    ],
-    untouched: [
-      'Your printed dining room menus and chef specials stay exactly as you run them',
-      'Your POS catalog and pricing stay in your hands',
-      'Your existing domain and brand photography remain yours',
-    ],
-    changes: [
-      'Instant-loading mobile HTML menu with crisp typography and thumb-friendly category tabs',
-      'Text updates handled for you — text a photo or note, receive a dated screenshot receipt back',
-      'Pre-holiday sweep checks hours and seasonal items before major dining weekends',
-    ],
-    shortTitle: 'Menu on a Phone',
-    shortDesc: 'PDF & image friction',
-  },
-  '/price-consistency': {
-    route: '/price-consistency',
-    seamTag: 'price',
-    kicker: 'Seam 03 · Cross-Channel Price Parity',
-    headline: 'Same Dish. Three Different Numbers.',
-    subheadline:
-      'When your website PDF, your POS ordering page, and third-party marketplaces drift out of sync, guests compare screens and lose confidence before they ever place an order.',
-    scenario:
-      'One dish matches across channels, another is higher on a marketplace, and a third is actually listed higher on your own website than inside your own POS ordering portal.',
-    patterns: [
-      {
-        title: 'Pattern A · Partial Menu Drift',
-        description:
-          'Half the menu matches item-for-item while 3 signature dishes sit 10% to 25% higher on an outside app.',
-        note: 'No flat platform fee explains half a menu drifting — usually left over from manual edits.',
-      },
-      {
-        title: 'Pattern B · Website Higher Than Direct POS',
-        description:
-          'Your homepage menu shows $10 for an appetizer while your own POS checkout lists the same plate at $9.',
-        note: 'Observed when printed PDFs get updated without syncing online pages.',
-      },
-      {
-        title: 'Pattern C · Forgotten Catering & Event Forms',
-        description:
-          'Large group inquiries drop into raw mailto: email links or broken 404 pages instead of a working form.',
-        note: 'Observed across restaurants offering private rooms for 20 to 300 guests.',
-      },
-    ],
-    untouched: [
-      'You keep complete control over what you charge on every channel',
-      'No pressure to quit third-party marketplaces if they bring new guests',
-      'Your kitchen workflow and POS tax/fee settings stay unchanged',
-    ],
-    changes: [
-      'Menu pricing across your site and direct ordering layer is audited from one clean source',
-      'Text a single price change and get a timestamped live screenshot receipt back',
-      'Raw catering mailto: links are replaced with a clean inquiry form on your own domain',
-    ],
-    shortTitle: 'Price Consistency',
-    shortDesc: 'Cross-channel mismatches',
-  },
-};
-
-export interface GuestChecklistItem {
-  id: number;
-  group: 'The Handoff' | 'Menu on a Phone' | 'Price & Intake Consistency';
-  prompt: string;
-  detail: string;
-}
-
-export const GUEST_CHECKLIST_ITEMS: GuestChecklistItem[] = [
+// Single source of truth for the four prices
+export const FOUR_PRICES: PriceItem[] = [
   {
-    id: 1,
-    group: 'The Handoff',
-    prompt: 'Tapping Order keeps the guest on your own domain',
-    detail: 'The browser address bar stays on yourrestaurant.com instead of bouncing to a third-party URL.',
+    id: 'fix',
+    label: 'One focused fix',
+    price: '$250 once',
+    note: 'One thing we agree on in writing',
   },
   {
-    id: 2,
-    group: 'The Handoff',
-    prompt: 'The ordering screen matches your restaurant look and feel',
-    detail: 'Typography, palette, and header navigation stay consistent from homepage to checkout.',
+    id: 'build',
+    label: 'New website or redesign',
+    price: 'from $399 once',
+    note: 'Exact number quoted after I look at your site',
   },
   {
-    id: 3,
-    group: 'The Handoff',
-    prompt: 'The Order link opens directly onto main food categories',
-    detail: 'Guests do not land on retail wine, gift cards, or beverage add-ons first.',
+    id: 'essential',
+    label: 'Essential Care · one grouped update request/mo',
+    price: '$49 /month',
+    note: 'One grouped update request each month',
   },
   {
-    id: 4,
-    group: 'The Handoff',
-    prompt: 'Dish photography stays visible inside the ordering view',
-    detail: 'Menu cards do not strip your photography into empty gray placeholder boxes.',
-  },
-  {
-    id: 5,
-    group: 'Menu on a Phone',
-    prompt: 'Full menu loads as readable mobile HTML (zero PDF or image downloads)',
-    detail: 'No pinch-zoom PDFs, tiny compressed PNGs, or .docx files on 4G.',
-  },
-  {
-    id: 6,
-    group: 'Menu on a Phone',
-    prompt: 'Menu categories switch cleanly with thumb-sized tap targets',
-    detail: 'Guests can browse Starters, Mains, and Drinks without downloading multi-megabyte files.',
-  },
-  {
-    id: 7,
-    group: 'Menu on a Phone',
-    prompt: 'Seasonal specials and hours are current for today',
-    detail: 'No past-holiday banners or stale event flyers remain published on the live site.',
-  },
-  {
-    id: 8,
-    group: 'Menu on a Phone',
-    prompt: 'Phone number and street address work in one mobile tap',
-    detail: 'No dummy template phone numbers or unlinked plain-text addresses.',
-  },
-  {
-    id: 9,
-    group: 'Price & Intake Consistency',
-    prompt: 'Website menu prices match your linked checkout menu item for item',
-    detail: 'Your site PDF or HTML menu never quotes a different number than your POS checkout.',
-  },
-  {
-    id: 10,
-    group: 'Price & Intake Consistency',
-    prompt: 'You know exactly how third-party app prices compare to your own menu',
-    detail: 'You have checked your top 5 dishes across every channel a guest can open.',
-  },
-  {
-    id: 11,
-    group: 'Price & Intake Consistency',
-    prompt: 'Private dining & catering use a structured form instead of a raw mailto link',
-    detail: 'Guests submitting event inquiries never hit an empty email app draft or 404 route.',
-  },
-  {
-    id: 12,
-    group: 'Price & Intake Consistency',
-    prompt: 'Instagram bio and Google Business Order buttons point to your best guest path',
-    detail: 'Visitors coming from search or social land on your verified ordering view, not an old file.',
+    id: 'managed',
+    label: 'Managed Care · up to four grouped requests/mo',
+    price: '$99 /month',
+    note: 'Up to four grouped update requests each month',
   },
 ];
 
-export function getScoreBand(score: number): { title: string; summary: string } {
-  if (score <= 4) {
-    return {
-      title: 'Score Band: High Guest Friction',
-      summary:
-        'Guests encounter multiple handoff exits, file downloads, or unlinked info before completing a direct order.',
-    };
+export interface ProblemPageData {
+  route: '/the-handoff' | '/menu-on-a-phone' | '/price-consistency';
+  number: string;
+  cardHeadline: string;
+  cardBody: string;
+  footerLabel: string;
+  pageHeadline: string;
+  explanation: string;
+  examples: string[];
+  honestLine?: string;
+}
+
+export const PROBLEM_PAGES: ProblemPageData[] = [
+  {
+    route: '/the-handoff',
+    number: '01',
+    cardHeadline: 'Your Order button sends guests to another website.',
+    cardBody:
+      "They start on your website. They finish paying somewhere else, with someone else's name at the top.",
+    footerLabel: 'Your Order button sends guests away',
+    pageHeadline: 'Your Order button sends guests away.',
+    explanation:
+      'A guest taps Order on your website. The page that opens belongs to another company. Your name is small or missing, and the guest finishes there instead of with you.',
+    examples: [
+      'A regular taps Order and lands on a page with a different logo at the top.',
+      'A guest is asked to create an account before they can pay.',
+      'Next time, they search the app instead of your website, because that is where they finished last time.',
+    ],
+  },
+  {
+    route: '/menu-on-a-phone',
+    number: '02',
+    cardHeadline: 'Your menu is hard to read on a phone.',
+    cardBody: 'It opens as a file or a photo. Guests pinch, zoom, and give up.',
+    footerLabel: 'Your menu is hard to read on a phone',
+    pageHeadline: 'Your menu is hard to read on a phone.',
+    explanation:
+      'It opens as a file or a photo. The text is tiny. Guests pinch, zoom, scroll sideways, and leave.',
+    examples: [
+      'Someone opens your menu at a red light and cannot read it before it turns green.',
+      'A guest zooms in on one section and loses their place scrolling back out.',
+      'A catering planner cannot find your party options and emails a competitor.',
+    ],
+  },
+  {
+    route: '/price-consistency',
+    number: '03',
+    cardHeadline: 'Your prices are different in different places.',
+    cardBody:
+      'The same dish costs one amount on your website and more on the apps. Guests notice.',
+    footerLabel: 'Your prices are different in different places',
+    pageHeadline: 'Your prices are different in different places.',
+    explanation:
+      'The same dish shows one price on your website and a higher one on the apps. Sometimes it is deliberate. Sometimes nobody noticed.',
+    examples: [
+      'A guest checks both, sees the gap, and does not know which is real.',
+      'Someone orders on the app at the higher price and feels overcharged afterward.',
+      "A regular tells a friend your prices went up, when only the app's did.",
+    ],
+    honestLine:
+      "Sometimes a higher app price is on purpose, to cover the app's fee. That is a fair choice. The problem is when your own website is the harder place to order.",
+  },
+];
+
+export interface CheckQuestion {
+  id: number;
+  question: string;
+  issueStatement: string;
+}
+
+export const CHECK_QUESTIONS: CheckQuestion[] = [
+  {
+    id: 1,
+    question: 'Can a guest read your menu on a phone without zooming?',
+    issueStatement: 'Your menu needs zooming on a phone.',
+  },
+  {
+    id: 2,
+    question: 'Does the page that opens when they tap Order look like your restaurant?',
+    issueStatement: 'Your Order button opens a page that looks like another website.',
+  },
+  {
+    id: 3,
+    question: 'Can a guest place an order in three taps or fewer?',
+    issueStatement: 'Placing an order takes more than three taps.',
+  },
+  {
+    id: 4,
+    question: 'Are your prices the same on your website and on the apps?',
+    issueStatement: 'Your prices are different on your website and the apps.',
+  },
+  {
+    id: 5,
+    question: 'Can someone ask about a party or catering with one tap?',
+    issueStatement: 'Guests cannot ask about a party or catering with one tap.',
+  },
+  {
+    id: 6,
+    question: "Are your hours and this week's specials up to date?",
+    issueStatement: "Your hours or this week's specials may be out of date.",
+  },
+];
+
+export function getScoreBand(score: number): string {
+  if (score >= 5) return 'Your guest path is in good shape.';
+  if (score >= 3) return 'A few things are worth a look.';
+  return 'Guests are hitting walls before they can order.';
+}
+
+export const RECEIPT_ROWS = [
+  { label: 'Herb-Roasted Half Chicken', value: '$24.00', bold: false },
+  { label: 'Tax', value: '$2.22', bold: false },
+  { label: 'Tip', value: '$3.00', bold: false },
+  { label: 'Order total', value: '$29.22', bold: true },
+  { label: 'Card processing (2.90% + $0.30)', value: '$1.15', bold: false },
+  { label: 'To the restaurant', value: '$28.07', bold: true },
+];
+
+export const STAYS_THE_SAME_ITEMS = [
+  'Your ordering system — Toast, Square or Clover',
+  'Your kitchen and how tickets reach it',
+  'Your staff and their routine',
+  'Your menu and your prices',
+  'Your website and its address',
+];
+
+export const WHAT_I_CHANGE_ITEMS = [
+  'Your menu becomes easy to read and tap on a phone',
+  'Your Order button opens the right page, on the food',
+  'Your party and catering questions come through a real form',
+  'You message me a change and get a dated picture back when it is live',
+];
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export const FAQ_ITEMS: FaqItem[] = [
+  {
+    question: 'Do I need a new website?',
+    answer:
+      'Only if you want one. Most owners need one fix, $250. A new site or redesign starts at $399, and I quote the exact number after I look.',
+  },
+  {
+    question: 'What does the $250 fix cover?',
+    answer:
+      'One thing we agree on in writing: a menu that reads on a phone, an Order button that opens the right page, or a party form. You see it working before you pay.',
+  },
+  {
+    question: 'What is a grouped update request?',
+    answer:
+      'One message from you with every change you want that month — dishes, prices, hours, photos. I make them together and send back a dated picture.',
+  },
+  {
+    question: 'What is the difference between $49 and $99?',
+    answer:
+      'How many grouped update requests a month: one on Essential Care, up to four on Managed Care. Everything else is the same.',
+  },
+  {
+    question: 'Do I have to leave my ordering system?',
+    answer: 'No. You keep Toast, Square or Clover. Nothing gets replaced.',
+  },
+  {
+    question: 'I use Toast. Can you help?',
+    answer:
+      "Yes, with your menu, your Order button and your party form. Guests still pay on Toast. I can't send orders into Toast.",
+  },
+  {
+    question: 'I use Square. Can guests order on my own website?',
+    answer:
+      "I'm building this. I've tested it in Square's test system only. When it is ready it is quoted from $399. We test it together on your account before any guest uses it.",
+  },
+  {
+    question: 'Do I have to stop using DoorDash or Uber Eats?',
+    answer: 'No. Keep them.',
+  },
+  {
+    question: 'When do I pay?',
+    answer:
+      'For a fix or a build: after it is live on your website and you approve it. For care: monthly, starting after you say yes. Stop any time.',
+  },
+  {
+    question: 'What if I want to stop?',
+    answer: 'Tell me any time. There is no contract. Your Order button goes back to how it was.',
+  },
+  {
+    question: 'Is the free picture really free?',
+    answer:
+      'Yes. No card, no call, no obligation. It is a design example — no payment is taken and no order is sent.',
+  },
+  {
+    question: 'Why should I trust you?',
+    answer:
+      "You shouldn't have to take my word for it. The review is free, you see the work before you pay, and you can stop any time.",
+  },
+  {
+    question: "What does 'POS' mean?",
+    answer:
+      "It's the system at your counter that takes orders and payments, like Toast, Square or Clover.",
+  },
+];
+
+export const VALID_ROUTES: RoutePath[] = [
+  '/',
+  '/check',
+  '/the-handoff',
+  '/menu-on-a-phone',
+  '/price-consistency',
+  '/privacy',
+];
+
+export function normalizeRoute(pathname: string): RoutePath {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (VALID_ROUTES.includes(clean as RoutePath)) {
+    return clean as RoutePath;
   }
-  if (score <= 8) {
-    return {
-      title: 'Score Band: Mixed Handoffs',
-      summary:
-        'Your main site communicates well, but specific mobile menu, parity, or checkout transitions break consistency.',
-    };
-  }
-  if (score <= 11) {
-    return {
-      title: 'Score Band: Targeted Seam Gaps',
-      summary:
-        'Most of your guest journey holds together cleanly, with 1 to 4 targeted seam fixes left to clean up.',
-    };
-  }
-  return {
-    title: 'Score Band: Consistent Guest Path',
-    summary:
-      'Every checked item stays readable, aligned, and domain-consistent from menu browse through order handoff.',
-  };
+  return '/';
 }

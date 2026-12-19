@@ -1,88 +1,201 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { Menu, X } from 'lucide-react';
+import { RidgeLogoMark } from './RidgeLogoMark';
 import { RoutePath } from '../data/siteData';
 
 interface HeaderProps {
+  currentRoute: RoutePath;
   onNavigate: (route: RoutePath, hash?: string) => void;
-  onPrimaryCta: () => void;
+  onCtaClick: () => void;
 }
 
-export function Header({ onNavigate, onPrimaryCta }: HeaderProps) {
-  const handleLinkClick = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    route: RoutePath,
-    hash?: string
-  ) => {
-    e.preventDefault();
-    onNavigate(route, hash);
+const NAV_LINKS = [
+  { id: 'problems', label: 'What I fix' },
+  { id: 'see-it-work', label: 'See it work' },
+  { id: 'price', label: 'Price' },
+] as const;
+
+export function Header({ currentRoute, onNavigate, onCtaClick }: HeaderProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('');
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [currentRoute]);
+
+  useEffect(() => {
+    if (currentRoute !== '/') {
+      if (
+        currentRoute === '/the-handoff' ||
+        currentRoute === '/menu-on-a-phone' ||
+        currentRoute === '/price-consistency'
+      ) {
+        setActiveSection('problems');
+      } else {
+        setActiveSection('');
+      }
+      return;
+    }
+
+    const sectionIds = NAV_LINKS.map((l) => l.id);
+
+    const handleScroll = () => {
+      const offset = 140;
+      let current = '';
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= offset && rect.bottom > offset) {
+          current = id;
+        }
+      }
+      setActiveSection(current);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [currentRoute]);
+
+  const handleLinkClick = (sectionId: string) => {
+    setMenuOpen(false);
+    onNavigate('/', sectionId);
+  };
+
+  const handlePrimaryClick = () => {
+    setMenuOpen(false);
+    onCtaClick();
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full backdrop-blur-md bg-[#080c14]/92 border-b border-white/[0.08]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-18 flex items-center justify-between gap-4 sm:gap-8">
-        {/* Zone 1: Brand */}
+    <header className="fixed top-0 left-0 right-0 z-50 h-16 bg-[#080c14]/92 backdrop-blur-md border-b border-white/[0.08]">
+      <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-8">
+        {/* Left: SVG logo mark + wordmark */}
         <a
           href="/"
-          onClick={(e) => handleLinkClick(e, '/')}
-          className="flex items-center gap-3 shrink-0 group focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded-lg py-1"
-          aria-label="Ridge Creative Home"
+          onClick={(e) => {
+            e.preventDefault();
+            setMenuOpen(false);
+            onNavigate('/', 'top');
+          }}
+          className="inline-flex items-center gap-2.5 min-h-[44px] whitespace-nowrap shrink-0 group"
+          aria-label="Ridge Creative home"
         >
-          <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-full overflow-hidden border border-emerald-500/40 bg-slate-900 shrink-0">
-            <img
-              src="/logo.png"
-              alt="Ridge Creative Logo"
-              className="w-full h-full object-cover rounded-full"
-              loading="eager"
-            />
-          </div>
-          <span className="font-playfair font-bold text-base sm:text-lg tracking-tight text-white whitespace-nowrap group-hover:text-emerald-300 transition-colors">
-            Ridge Creative
+          <RidgeLogoMark
+            className="w-7 h-7 shrink-0 transition-transform duration-150 group-hover:scale-105"
+            strokeColor="#10b981"
+          />
+          <span className="text-[#f1f5f9] font-bold text-xs sm:text-sm tracking-[0.14em] uppercase whitespace-nowrap">
+            RIDGE CREATIVE
           </span>
         </a>
 
-        {/* Zone 2: Center Nav */}
-        <nav
-          aria-label="Primary Navigation"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300"
-        >
-          <a
-            href="/#seam-demo"
-            onClick={(e) => handleLinkClick(e, '/', 'seam-demo')}
-            className="hover:text-emerald-300 transition-colors whitespace-nowrap"
-          >
-            Seam Demo
-          </a>
-          <a
-            href="/#video-showcase"
-            onClick={(e) => handleLinkClick(e, '/', 'video-showcase')}
-            className="hover:text-emerald-300 transition-colors whitespace-nowrap"
-          >
-            Walkthrough
-          </a>
-          <a
-            href="/#guest-check"
-            onClick={(e) => handleLinkClick(e, '/', 'guest-check')}
-            className="hover:text-emerald-300 transition-colors whitespace-nowrap"
-          >
-            Guest Check
-          </a>
-          <a
-            href="/#offer"
-            onClick={(e) => handleLinkClick(e, '/', 'offer')}
-            className="hover:text-emerald-300 transition-colors whitespace-nowrap"
-          >
-            Offer
-          </a>
-        </nav>
+        {/* Right (Desktop): 3 links + emerald CTA */}
+        <div className="hidden md:flex items-center gap-5 lg:gap-7 shrink-0">
+          <nav aria-label="Main navigation" className="flex items-center gap-5 lg:gap-6">
+            {NAV_LINKS.map((link) => {
+              const isActive = activeSection === link.id;
+              return (
+                <a
+                  key={link.id}
+                  href={`/#${link.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLinkClick(link.id);
+                  }}
+                  aria-current={isActive ? 'location' : undefined}
+                  className={`relative min-h-[44px] inline-flex items-center text-[13px] lg:text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
+                    isActive
+                      ? 'text-emerald-400'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {link.label}
+                  {isActive && (
+                    <span
+                      className="absolute bottom-2 left-0 right-0 h-[2px] bg-[#10b981] rounded-full"
+                      aria-hidden="true"
+                    />
+                  )}
+                </a>
+              );
+            })}
+          </nav>
 
-        {/* Zone 3: Right Primary Action */}
-        <button
-          type="button"
-          onClick={onPrimaryCta}
-          className="min-h-[40px] px-3.5 sm:px-5 py-2 rounded-xl bg-[#10b981] hover:bg-[#0da371] text-stone-950 font-bold text-xs sm:text-sm whitespace-nowrap shrink-0 transition-all glow-emerald-subtle cursor-pointer"
-        >
-          Show me my guest view →
-        </button>
+          <button
+            type="button"
+            onClick={handlePrimaryClick}
+            className="min-h-[44px] px-4 lg:px-5 py-2 rounded-xl bg-[#10b981] hover:bg-[#0da371] text-stone-950 font-semibold text-[13px] lg:text-sm whitespace-nowrap shrink-0 transition-colors cursor-pointer glow-emerald"
+          >
+            Show me my free picture
+          </button>
+        </div>
+
+        {/* Right (Mobile): Compact emerald button + menu toggle */}
+        <div className="flex md:hidden items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={handlePrimaryClick}
+            className="min-h-[44px] px-3 py-2 rounded-lg bg-[#10b981] hover:bg-[#0da371] text-stone-950 font-bold text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+          >
+            Free picture
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav-panel"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg border border-slate-700/80 text-[#f1f5f9] hover:text-emerald-400 hover:border-emerald-500/60 transition-colors cursor-pointer"
+          >
+            {menuOpen ? (
+              <X className="w-5 h-5" aria-hidden="true" />
+            ) : (
+              <Menu className="w-5 h-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </div>
+
+      {/* Mobile slide-down panel */}
+      {menuOpen && (
+        <div
+          id="mobile-nav-panel"
+          className="md:hidden bg-[#0b121e] border-b border-slate-800/80 shadow-2xl"
+        >
+          <nav aria-label="Mobile navigation" className="max-w-6xl mx-auto px-4 py-3 flex flex-col gap-1">
+            {NAV_LINKS.map((link) => {
+              const isActive = activeSection === link.id;
+              return (
+                <a
+                  key={link.id}
+                  href={`/#${link.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLinkClick(link.id);
+                  }}
+                  className={`min-h-[44px] px-3 rounded-lg inline-flex items-center text-base font-medium transition-colors ${
+                    isActive
+                      ? 'bg-[#0b1717] text-emerald-400'
+                      : 'text-slate-200 hover:bg-[#0f1829] hover:text-white'
+                  }`}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
+            <button
+              type="button"
+              onClick={handlePrimaryClick}
+              className="mt-2 min-h-[46px] px-4 py-3 rounded-xl bg-[#10b981] hover:bg-[#0da371] text-stone-950 font-bold text-sm text-center transition-colors cursor-pointer"
+            >
+              Show me my free picture
+            </button>
+          </nav>
+        </div>
+      )}
     </header>
   );
 }

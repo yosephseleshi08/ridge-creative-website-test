@@ -1,6 +1,6 @@
 {
   "name": "Ridge Creative Web Studio",
-  "description": "Ordering layer added to your existing restaurant website. Keep your POS, kitchen, menu and prices. $0 setup, $99/month.",
+  "description": "I check your restaurant's website on a phone and show you what to fix. One fix $250, new sites from $399, care from $49 a month. You keep your ordering system.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

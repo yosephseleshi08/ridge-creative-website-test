@@ -1,5 +1,6 @@
 import React from 'react';
-import { RoutePath } from '../data/siteData';
+import { CONTACT_EMAIL, PROBLEM_PAGES, RoutePath } from '../data/siteData';
+import { RidgeLogoMark } from './RidgeLogoMark';
 
 interface FooterProps {
   onNavigate: (route: RoutePath, hash?: string) => void;
@@ -8,119 +9,116 @@ interface FooterProps {
 export function Footer({ onNavigate }: FooterProps) {
   const currentYear = new Date().getFullYear();
 
-  const handleNav = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    route: RoutePath,
-    hash?: string
-  ) => {
-    e.preventDefault();
-    onNavigate(route, hash);
-  };
-
   return (
-    <footer className="bg-stone-50 text-stone-900 border-t border-stone-200 py-14 font-dmsans">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10 text-left">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
-          {/* Column 1: Brand Block */}
-          <div className="md:col-span-5 space-y-3">
-            <h3 className="font-playfair font-bold text-lg text-stone-950">
-              Ridge Creative Web Studio
-            </h3>
-            <p className="text-sm text-stone-600 leading-relaxed max-w-sm">
-              Ordering layer built for independent U.S. restaurants. Keep your POS, kitchen, menu, and prices.
+    <footer className="bg-stone-50 text-stone-900 border-t border-stone-200">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-16">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
+          {/* Col 1 */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2.5">
+              <RidgeLogoMark className="w-7 h-7 shrink-0" strokeColor="#047857" />
+              <span className="font-bold text-base tracking-tight text-stone-900">
+                Ridge Creative Web Studio
+              </span>
+            </div>
+
+            <p className="text-sm font-normal leading-relaxed text-stone-600 max-w-xs">
+              Online ordering that stays on your restaurant&apos;s website. For independent restaurants in the United States.
             </p>
-            <p className="text-xs sm:text-sm text-stone-700">
-              Direct inquiries:{' '}
-              <a
-                href="mailto:yoseph@ridgewebstudio.com"
-                className="font-mono text-emerald-800 hover:text-emerald-700 underline underline-offset-4 break-all"
-              >
-                yoseph@ridgewebstudio.com
-              </a>
-            </p>
+
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="inline-flex items-center min-h-[44px] text-sm font-semibold text-emerald-700 hover:text-emerald-800 underline underline-offset-4 transition-colors"
+            >
+              {CONTACT_EMAIL}
+            </a>
           </div>
 
-          {/* Column 2: Guest Journey Diagnosis */}
-          <div className="md:col-span-4 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-widest text-stone-500">
-              Guest Journey Diagnosis
-            </h4>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <a
-                  href="/the-handoff"
-                  onClick={(e) => handleNav(e, '/the-handoff')}
-                  className="text-stone-700 hover:text-emerald-800 underline-offset-4 hover:underline transition-colors"
-                >
-                  The Handoff · Order button exits your domain
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/menu-on-a-phone"
-                  onClick={(e) => handleNav(e, '/menu-on-a-phone')}
-                  className="text-stone-700 hover:text-emerald-800 underline-offset-4 hover:underline transition-colors"
-                >
-                  Menu on a Phone · PDF &amp; image friction
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/price-consistency"
-                  onClick={(e) => handleNav(e, '/price-consistency')}
-                  className="text-stone-700 hover:text-emerald-800 underline-offset-4 hover:underline transition-colors"
-                >
-                  Price Consistency · Cross-channel mismatches
-                </a>
-              </li>
+          {/* Col 2 */}
+          <div className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700">
+              WHAT I FIX
+            </p>
+            <ul className="space-y-1">
+              {PROBLEM_PAGES.map((item) => (
+                <li key={item.route}>
+                  <a
+                    href={item.route}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(item.route);
+                    }}
+                    className="inline-flex items-center min-h-[44px] text-sm font-medium text-stone-800 hover:text-emerald-700 transition-colors"
+                  >
+                    {item.footerLabel}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Column 3: Actions */}
-          <div className="md:col-span-3 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-widest text-stone-500">
-              Actions
-            </h4>
-            <ul className="space-y-2 text-sm">
+          {/* Col 3 */}
+          <div className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700">
+              ACTIONS
+            </p>
+            <ul className="space-y-1">
               <li>
                 <a
-                  href="/#guest-check"
-                  onClick={(e) => handleNav(e, '/', 'guest-check')}
-                  className="text-stone-700 hover:text-emerald-800 underline-offset-4 hover:underline transition-colors"
+                  href="/check"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/check');
+                  }}
+                  className="inline-flex items-center min-h-[44px] text-sm font-medium text-stone-800 hover:text-emerald-700 transition-colors"
                 >
-                  The 12-Point Guest Journey Check
+                  Check your website in 60 seconds
                 </a>
               </li>
               <li>
                 <a
-                  href="/#offer"
-                  onClick={(e) => handleNav(e, '/', 'offer')}
-                  className="text-stone-700 hover:text-emerald-800 underline-offset-4 hover:underline transition-colors"
+                  href="/#price"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/', 'price');
+                  }}
+                  className="inline-flex items-center min-h-[44px] text-sm font-medium text-stone-800 hover:text-emerald-700 transition-colors"
                 >
-                  $0 Setup · $99/Month Scope
+                  Four prices, no surprises
                 </a>
               </li>
               <li>
                 <a
-                  href="/#free-mockup"
-                  onClick={(e) => handleNav(e, '/', 'free-mockup')}
-                  className="font-bold text-emerald-800 hover:text-emerald-700 underline-offset-4 hover:underline transition-colors"
+                  href="/#top"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/', 'top');
+                  }}
+                  className="inline-flex items-center min-h-[44px] text-sm font-medium text-stone-800 hover:text-emerald-700 transition-colors"
                 >
-                  Request Your Guest View →
+                  Show me my free picture
                 </a>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Bottom Copyright Bar */}
-        <div className="pt-6 border-t border-stone-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-stone-600">
-          <div>
-            © {currentYear} Ridge Creative Web Studio. All rights reserved.
-          </div>
-          <div>
-            Serving independent U.S. restaurants · Built by Yoseph Seleshi
-          </div>
+        {/* Bottom bar */}
+        <div className="mt-12 pt-6 border-t border-stone-200 flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
+          <span>© {currentYear} Ridge Creative Web Studio</span>
+          <span aria-hidden="true">·</span>
+          <a
+            href="/privacy"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/privacy');
+            }}
+            className="inline-flex items-center min-h-[44px] px-1 text-emerald-700 hover:text-emerald-800 underline underline-offset-4 transition-colors"
+          >
+            Privacy
+          </a>
+          <span aria-hidden="true">·</span>
+          <span>Addis Ababa, Ethiopia</span>
         </div>
       </div>
     </footer>
