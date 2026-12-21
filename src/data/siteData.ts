@@ -6,6 +6,7 @@ export type RoutePath =
   | '/price-consistency'
   | '/privacy';
 
+export const LEADS_API_ENDPOINT = '/api/leads';
 export const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xwllbkpo';
 export const CONTACT_EMAIL = 'yoseph@ridgewebstudio.com';
 

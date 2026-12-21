@@ -3,6 +3,7 @@ import { CheckCircle2, Loader2 } from 'lucide-react';
 import {
   CONTACT_EMAIL,
   FORMSPREE_ENDPOINT,
+  LEADS_API_ENDPOINT,
   LEAD_STORAGE_KEY,
 } from '../data/siteData';
 
@@ -75,6 +76,7 @@ export function LeadForm({
 }: LeadFormProps) {
   const [website, setWebsite] = useState('');
   const [contact, setContact] = useState('');
+  const [company, setCompany] = useState(''); // hidden honeypot field
   const [websiteError, setWebsiteError] = useState('');
   const [contactError, setContactError] = useState('');
   const [submitError, setSubmitError] = useState('');
@@ -172,6 +174,7 @@ export function LeadForm({
       sourceRoute,
       source: sourceRoute,
       submittedAt: new Date().toISOString(),
+      company: company.trim(),
     };
 
     if (typeof checkScore === 'number') {
@@ -184,34 +187,81 @@ export function LeadForm({
       payload.failedQuestions = failedQuestions.join('; ');
     }
 
-    try {
-      const response = await fetch(FORMSPREE_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
+    const markSubmitted = () => {
+      const record: StoredLeadSubmission = {
+        website: trimmedWebsite,
+        contact: trimmedContact,
+        sourceRoute,
+        submittedAt: String(payload.submittedAt),
+        checkScore,
+        scoreBand,
+        failedQuestions,
+      };
+      saveStoredLead(record);
+      setStored(record);
+      window.dispatchEvent(new CustomEvent(LEAD_SUBMITTED_EVENT, { detail: record }));
+    };
 
-      if (response.ok) {
-        const record: StoredLeadSubmission = {
-          website: trimmedWebsite,
-          contact: trimmedContact,
-          sourceRoute,
-          submittedAt: String(payload.submittedAt),
-          checkScore,
-          scoreBand,
-          failedQuestions,
-        };
-        saveStoredLead(record);
-        setStored(record);
-        window.dispatchEvent(new CustomEvent(LEAD_SUBMITTED_EVENT, { detail: record }));
-      } else {
-        setSubmitError(
-          `It did not send. Please try again, or email ${CONTACT_EMAIL}.`
-        );
+    try {
+      // 1) Try our Cloudflare Pages Function (/api/leads -> instant Telegram alert)
+      let delivered = false;
+      let shouldFallback = false;
+
+      try {
+        const apiRes = await fetch(LEADS_API_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify(payload),
+        });
+
+        if (apiRes.ok) {
+          delivered = true;
+        } else if (
+          apiRes.status === 404 ||
+          apiRes.status === 405 ||
+          apiRes.status === 502 ||
+          apiRes.status === 503
+        ) {
+          shouldFallback = true;
+        }
+      } catch {
+        shouldFallback = true;
       }
+
+      if (delivered) {
+        markSubmitted();
+        return;
+      }
+
+      // 2) Safe fallback to Formspree before Telegram secrets are added (or in Vite preview)
+      if (shouldFallback && !company.trim()) {
+        const fallbackPayload = { ...payload };
+        delete fallbackPayload.company;
+
+        const response = await fetch(FORMSPREE_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify(fallbackPayload),
+        });
+
+        if (response.ok) {
+          markSubmitted();
+          return;
+        }
+      } else if (shouldFallback && company.trim()) {
+        markSubmitted();
+        return;
+      }
+
+      setSubmitError(
+        `It did not send. Please try again, or email ${CONTACT_EMAIL}.`
+      );
     } catch {
       setSubmitError(
         `It did not send. Please try again, or email ${CONTACT_EMAIL}.`
@@ -411,6 +461,18 @@ export function LeadForm({
             )}
           </div>
         </div>
+
+        {/* Hidden honeypot field to filter automated bots silently */}
+        <input
+          type="text"
+          name="company"
+          value={company}
+          onChange={(e) => setCompany(e.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="hidden"
+        />
 
         {/* Hidden fields for Formspree context */}
         <input type="hidden" name="sourceRoute" value={sourceRoute} />
