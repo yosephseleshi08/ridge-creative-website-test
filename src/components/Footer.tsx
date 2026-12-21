@@ -1,6 +1,7 @@
 import React from 'react';
 import { CONTACT_EMAIL, PROBLEM_PAGES, RoutePath } from '../data/siteData';
 import { RidgeLogoMark } from './RidgeLogoMark';
+import { SocialLinks } from './SocialLinks';
 
 interface FooterProps {
   onNavigate: (route: RoutePath, hash?: string) => void;
@@ -32,6 +33,8 @@ export function Footer({ onNavigate }: FooterProps) {
             >
               {CONTACT_EMAIL}
             </a>
+
+            <SocialLinks variant="light" className="pt-1" />
           </div>
 
           {/* Col 2 */}

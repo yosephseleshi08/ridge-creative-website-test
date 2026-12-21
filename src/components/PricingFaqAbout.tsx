@@ -7,6 +7,7 @@ import {
   WHATSAPP_PHONE,
 } from '../data/siteData';
 import { Reveal } from './Reveal';
+import { SocialLinks } from './SocialLinks';
 
 interface PricingFaqAboutProps {
   onCtaClick: () => void;
@@ -195,19 +196,28 @@ export function PricingFaqAbout({ onCtaClick }: PricingFaqAboutProps) {
             </div>
 
             {/* Right: Copy & contact */}
-            <div className="md:col-span-8 space-y-5 text-center md:text-left">
+            <div className="md:col-span-8 space-y-5 text-left px-1 sm:px-0">
               <h2 className="text-[clamp(1.7rem,3.1vw,2.35rem)] leading-[1.2] font-semibold tracking-[-0.01em] text-[#f6f1e8]">
-                One person. Not a call center.
+                One person.
+                <br className="md:hidden" /> Not a call center.
               </h2>
 
-              <p className="font-sans text-sm sm:text-base font-normal leading-relaxed text-slate-300">
-                I&apos;m Yoseph Seleshi. I look at restaurant websites on a phone, find the thing costing you orders, and send you a picture of it. The person who sends that picture is the same person who builds the fix—and the same person who answers your text on a Friday when your chef changes a price. You get a dated picture back when it&apos;s live. I&apos;m based in Addis Ababa and work with independent restaurants in the United States.
+              <p className="font-sans text-[15px] sm:text-base font-normal leading-[1.68] md:leading-relaxed text-slate-300 text-left">
+                <span className="block md:inline">
+                  I&apos;m Yoseph Seleshi. I look at restaurant websites on a phone, find the thing costing you orders, and send you a picture of it.
+                </span>{' '}
+                <span className="block mt-3 md:inline md:mt-0">
+                  The person who sends that picture is the same person who builds the fix—and the same person who answers your text on a Friday when your chef changes a price.
+                </span>{' '}
+                <span className="block mt-3 md:inline md:mt-0">
+                  You get a dated picture back when it&apos;s live. I&apos;m based in Addis Ababa and work with independent restaurants in the United States.
+                </span>
               </p>
 
-              <div className="flex flex-col sm:flex-row items-center md:items-start gap-3 pt-1">
+              <div className="flex flex-col sm:flex-row items-start justify-start gap-3 pt-1">
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
-                  className="min-h-[44px] inline-flex items-center gap-2 text-sm sm:text-base font-semibold text-[#d5a039] hover:text-[#E0B45F] underline underline-offset-4 transition-colors"
+                  className="min-h-[44px] inline-flex items-center justify-start gap-2 text-sm sm:text-base font-semibold text-[#d5a039] hover:text-[#E0B45F] underline underline-offset-4 transition-colors"
                 >
                   <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{CONTACT_EMAIL}</span>
@@ -218,13 +228,18 @@ export function PricingFaqAbout({ onCtaClick }: PricingFaqAboutProps) {
                     href={`https://wa.me/${whatsappDigits}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="min-h-[44px] inline-flex items-center gap-2 text-sm sm:text-base font-semibold text-[#f1f5f9] hover:text-[#d5a039] underline underline-offset-4 transition-colors"
+                    className="min-h-[44px] inline-flex items-center justify-start gap-2 text-sm sm:text-base font-semibold text-[#f1f5f9] hover:text-[#d5a039] underline underline-offset-4 transition-colors"
                   >
                     <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>WhatsApp: {WHATSAPP_PHONE}</span>
                   </a>
                 )}
               </div>
+
+              <SocialLinks
+                variant="dark"
+                className="justify-start pt-1"
+              />
 
               <p className="font-sans text-sm font-medium text-slate-400">
                 I reply within one business day.

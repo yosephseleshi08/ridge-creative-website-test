@@ -38,6 +38,14 @@ function saveStoredLead(data: StoredLeadSubmission): void {
   }
 }
 
+function clearStoredLead(): void {
+  try {
+    window.localStorage.removeItem(LEAD_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export const LEAD_SUBMITTED_EVENT = 'ridge-creative-lead-submitted';
 
 interface LeadFormProps {
@@ -78,9 +86,9 @@ export function LeadForm({
 
   useEffect(() => {
     const handleSync = (event: Event) => {
-      const customEvent = event as CustomEvent<StoredLeadSubmission>;
-      if (customEvent.detail) {
-        setStored(customEvent.detail);
+      if (event.type === LEAD_SUBMITTED_EVENT) {
+        const customEvent = event as CustomEvent<StoredLeadSubmission | null>;
+        setStored(customEvent.detail ?? null);
       } else {
         setStored(readStoredLead());
       }
@@ -93,6 +101,19 @@ export function LeadForm({
       window.removeEventListener('storage', handleSync);
     };
   }, []);
+
+  const handleResubmit = () => {
+    if (stored) {
+      setWebsite(stored.website);
+      setContact(stored.contact);
+    }
+    setWebsiteError('');
+    setContactError('');
+    setSubmitError('');
+    clearStoredLead();
+    setStored(null);
+    window.dispatchEvent(new CustomEvent(LEAD_SUBMITTED_EVENT, { detail: null }));
+  };
 
   const isLight = variant === 'light';
 
@@ -253,23 +274,37 @@ export function LeadForm({
           I look at your site on a phone and send you a picture of one real problem within 48 hours. No card, no charge.
         </p>
 
-        <p
-          className={`text-sm ${
-            isLight ? 'text-stone-600' : 'text-slate-300'
-          }`}
-        >
-          Question? Email{' '}
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className={`font-semibold underline underline-offset-4 ${
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <button
+            type="button"
+            onClick={handleResubmit}
+            className={`min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               isLight
-                ? 'text-emerald-700 hover:text-emerald-800'
-                : 'text-emerald-400 hover:text-emerald-300'
+                ? 'bg-stone-50 hover:bg-stone-100 border-stone-300 text-stone-900'
+                : 'bg-[#080c14]/70 hover:bg-[#0f1829] border-slate-700 text-slate-100'
             }`}
           >
-            {CONTACT_EMAIL}
-          </a>
-        </p>
+            Edit and send again
+          </button>
+
+          <p
+            className={`text-sm ${
+              isLight ? 'text-stone-600' : 'text-slate-300'
+            }`}
+          >
+            Question? Email{' '}
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className={`font-semibold underline underline-offset-4 ${
+                isLight
+                  ? 'text-emerald-700 hover:text-emerald-800'
+                  : 'text-emerald-400 hover:text-emerald-300'
+              }`}
+            >
+              {CONTACT_EMAIL}
+            </a>
+          </p>
+        </div>
       </div>
     );
   }

@@ -4,9 +4,10 @@ import { CONTACT_EMAIL, RoutePath } from '../data/siteData';
 
 interface PrivacyPageProps {
   onNavigate: (route: RoutePath) => void;
+  onBack?: () => void;
 }
 
-export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
+export function PrivacyPage({ onNavigate, onBack }: PrivacyPageProps) {
   return (
     <section className="pt-28 pb-20 bg-stone-50 text-stone-900 min-h-[70vh]">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-8">
@@ -15,7 +16,11 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
             href="/"
             onClick={(e) => {
               e.preventDefault();
-              onNavigate('/');
+              if (onBack) {
+                onBack();
+              } else {
+                onNavigate('/');
+              }
             }}
             className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-emerald-700 hover:text-emerald-800 transition-colors"
           >

@@ -1,4 +1,11 @@
-import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { ProblemsSection } from './components/ProblemsSection';
@@ -31,10 +38,75 @@ export default function App() {
     normalizeRoute(window.location.pathname)
   );
   const heroInputRef = useRef<HTMLInputElement | null>(null);
+  const currentRouteRef = useRef<RoutePath>(currentRoute);
+  const scrollPositionsRef = useRef<Record<string, number>>({});
+  const pendingRestoreRef = useRef<number | null>(null);
+  const inAppDepthRef = useRef<number>(0);
 
   useEffect(() => {
-    const handlePopState = () => {
+    currentRouteRef.current = currentRoute;
+  }, [currentRoute]);
+
+  // Disable browser automatic scroll reset so we can restore exact position cleanly
+  useEffect(() => {
+    const prevRestoration =
+      'scrollRestoration' in window.history
+        ? window.history.scrollRestoration
+        : null;
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    return () => {
+      if (prevRestoration && 'scrollRestoration' in window.history) {
+        window.history.scrollRestoration = prevRestoration;
+      }
+    };
+  }, []);
+
+  // Restore saved scroll position immediately when returning via Back / popstate
+  useLayoutEffect(() => {
+    const targetY = pendingRestoreRef.current;
+    if (targetY === null) return;
+    pendingRestoreRef.current = null;
+
+    let cancelled = false;
+    let attempts = 0;
+
+    const applyScroll = () => {
+      if (cancelled) return;
+      window.scrollTo({ top: targetY, behavior: 'auto' });
+      const maxScroll =
+        document.documentElement.scrollHeight - window.innerHeight;
+      if (maxScroll < targetY && attempts < 12) {
+        attempts += 1;
+        window.requestAnimationFrame(applyScroll);
+      }
+    };
+
+    applyScroll();
+    return () => {
+      cancelled = true;
+    };
+  }, [currentRoute]);
+
+  useEffect(() => {
+    const handlePopState = (event: PopStateEvent) => {
+      const leavingRoute = currentRouteRef.current;
+      scrollPositionsRef.current[leavingRoute] = window.scrollY;
+
       const next = normalizeRoute(window.location.pathname);
+      if (inAppDepthRef.current > 0) {
+        inAppDepthRef.current -= 1;
+      }
+
+      const savedFromState =
+        event.state && typeof event.state.scrollY === 'number'
+          ? event.state.scrollY
+          : undefined;
+      const savedY =
+        savedFromState ?? scrollPositionsRef.current[next] ?? 0;
+
+      pendingRestoreRef.current = savedY;
       setCurrentRoute(next);
       trackPageView(next);
     };
@@ -47,7 +119,16 @@ export default function App() {
   useEffect(() => {
     const clean = normalizeRoute(window.location.pathname);
     if (window.location.pathname !== clean && clean === '/') {
-      window.history.replaceState({}, '', '/' + window.location.hash);
+      window.history.replaceState(
+        { scrollY: window.scrollY },
+        '',
+        '/' + window.location.hash
+      );
+    } else if (!window.history.state || typeof window.history.state.scrollY !== 'number') {
+      window.history.replaceState(
+        { ...(window.history.state || {}), scrollY: window.scrollY },
+        ''
+      );
     }
     trackPageView(clean);
   }, []);
@@ -65,7 +146,8 @@ export default function App() {
 
   const focusHeroForm = useCallback(() => {
     const scrollAndFocus = () => {
-      const target = document.getElementById('hero-form') || document.getElementById('top');
+      const target =
+        document.getElementById('hero-form') || document.getElementById('top');
       if (target) {
         target.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
@@ -86,7 +168,13 @@ export default function App() {
         target.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     } else {
-      window.history.pushState({}, '', '/');
+      window.history.replaceState(
+        { ...(window.history.state || {}), scrollY: window.scrollY },
+        ''
+      );
+      window.history.pushState({ scrollY: 0 }, '', '/');
+      inAppDepthRef.current += 1;
+      pendingRestoreRef.current = 0;
       setCurrentRoute('/');
       trackPageView('/');
       window.setTimeout(scrollAndFocus, 100);
@@ -98,10 +186,31 @@ export default function App() {
       hash && hash !== 'top'
         ? `${route === '/' ? '' : route}/#${hash}`
         : route;
-    const normalizedUrl = targetUrl.startsWith('//') ? targetUrl.slice(1) : targetUrl;
+    const normalizedUrl = targetUrl.startsWith('//')
+      ? targetUrl.slice(1)
+      : targetUrl;
+
+    const leavingRoute = currentRouteRef.current;
+    const isRouteChange = route !== leavingRoute;
+
+    if (isRouteChange) {
+      const savedY = window.scrollY;
+      scrollPositionsRef.current[leavingRoute] = savedY;
+      window.history.replaceState(
+        { ...(window.history.state || {}), scrollY: savedY },
+        ''
+      );
+    }
 
     if (window.location.pathname + window.location.hash !== normalizedUrl) {
-      window.history.pushState({}, '', normalizedUrl);
+      window.history.pushState({ scrollY: 0 }, '', normalizedUrl);
+      if (isRouteChange) {
+        inAppDepthRef.current += 1;
+      }
+    }
+
+    if (isRouteChange && !(hash && hash !== 'top')) {
+      pendingRestoreRef.current = 0;
     }
 
     setCurrentRoute(route);
@@ -114,10 +223,21 @@ export default function App() {
           el.scrollIntoView({ behavior: 'smooth' });
         }
       }, 100);
-    } else {
+    } else if (!isRouteChange) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
+
+  const handleBack = useCallback(
+    (fallbackRoute: RoutePath, fallbackHash?: string) => {
+      if (inAppDepthRef.current > 0) {
+        window.history.back();
+        return;
+      }
+      navigate(fallbackRoute, fallbackHash);
+    },
+    [navigate]
+  );
 
   const handleSendMeThis = useCallback(() => {
     const el = document.getElementById('hero-form');
@@ -183,10 +303,19 @@ export default function App() {
         {(currentRoute === '/the-handoff' ||
           currentRoute === '/menu-on-a-phone' ||
           currentRoute === '/price-consistency') && (
-          <ProblemDetailPage route={currentRoute} onNavigate={navigate} />
+          <ProblemDetailPage
+            route={currentRoute}
+            onNavigate={navigate}
+            onBack={() => handleBack('/', 'problems')}
+          />
         )}
 
-        {currentRoute === '/privacy' && <PrivacyPage onNavigate={navigate} />}
+        {currentRoute === '/privacy' && (
+          <PrivacyPage
+            onNavigate={navigate}
+            onBack={() => handleBack('/')}
+          />
+        )}
       </main>
 
       <Footer onNavigate={navigate} />

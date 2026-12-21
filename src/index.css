@@ -157,6 +157,35 @@
   animation: fadeInUp 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Smooth phone screen fade without triggering scrollbar overflow */
+@keyframes screenFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.screen-fade-in {
+  animation: screenFadeIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
+}
+
+/* Hide scrollbars cleanly while keeping scroll functional */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 /* Receipt jagged bottom edge matching warm paper */
 .receipt-edge {
   position: relative;
@@ -215,13 +244,105 @@
   will-change: transform, opacity;
 }
 
+/* Scoped styles for PhoneReviewCard (dark/gold palette) */
+.phone-screen-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #D5A039 #171717;
+}
+
+.phone-screen-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.phone-screen-scroll::-webkit-scrollbar-track {
+  background: #171717;
+}
+
+.phone-screen-scroll::-webkit-scrollbar-thumb {
+  background-color: #D5A039;
+  border-radius: 9999px;
+  border: 2px solid #171717;
+}
+
+.phone-screen-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: #E0B45F;
+}
+
+.paper-perforated-bottom {
+  position: relative;
+}
+
+.paper-perforated-bottom::after {
+  content: "";
+  display: block;
+  height: 10px;
+  background:
+    radial-gradient(circle at 7px 10px, transparent 6px, #FBF8F1 6.5px) 0 0 / 14px 10px repeat-x;
+}
+
+.phone-review-focus:focus-visible {
+  outline: 2px solid #D5A039;
+  outline-offset: 2px;
+}
+
+@keyframes phonePinchHint {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.14);
+    opacity: 1;
+  }
+}
+
+.phone-pinch-hint {
+  animation: phonePinchHint 2.6s ease-in-out infinite;
+}
+
+@keyframes phoneCalloutUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes phoneCalloutRight {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.phone-callout-in {
+  animation: phoneCalloutUp 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (min-width: 1024px) {
+  .phone-callout-in {
+    animation: phoneCalloutRight 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
 /* Strict prefers-reduced-motion compliance */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
   }
 
-  .proof-ambient-layer {
+  .proof-ambient-layer,
+  .phone-pinch-hint,
+  .phone-callout-in,
+  .screen-fade-in {
     animation: none !important;
     transform: none !important;
   }

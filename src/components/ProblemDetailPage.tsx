@@ -9,9 +9,14 @@ import { LeadForm } from './LeadForm';
 interface ProblemDetailPageProps {
   route: '/the-handoff' | '/menu-on-a-phone' | '/price-consistency';
   onNavigate: (route: RoutePath, hash?: string) => void;
+  onBack?: () => void;
 }
 
-export function ProblemDetailPage({ route, onNavigate }: ProblemDetailPageProps) {
+export function ProblemDetailPage({
+  route,
+  onNavigate,
+  onBack,
+}: ProblemDetailPageProps) {
   const data = PROBLEM_PAGES.find((p) => p.route === route) ?? PROBLEM_PAGES[0];
 
   return (
@@ -24,7 +29,11 @@ export function ProblemDetailPage({ route, onNavigate }: ProblemDetailPageProps)
               href="/"
               onClick={(e) => {
                 e.preventDefault();
-                onNavigate('/', 'problems');
+                if (onBack) {
+                  onBack();
+                } else {
+                  onNavigate('/', 'problems');
+                }
               }}
               className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors"
             >
