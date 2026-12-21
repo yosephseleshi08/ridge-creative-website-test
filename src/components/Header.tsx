@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { RidgeLogoMark } from './RidgeLogoMark';
 import { RoutePath } from '../data/siteData';
 
 interface HeaderProps {
@@ -18,6 +17,7 @@ const NAV_LINKS = [
 export function Header({ currentRoute, onNavigate, onCtaClick }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
+  const [logoError, setLogoError] = useState(false);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -71,7 +71,7 @@ export function Header({ currentRoute, onNavigate, onCtaClick }: HeaderProps) {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 h-16 bg-[#080c14]/92 backdrop-blur-md border-b border-white/[0.08]">
       <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-8">
-        {/* Left: SVG logo mark + wordmark */}
+        {/* Left: logo image + wordmark (falls back to wordmark if image fails) */}
         <a
           href="/"
           onClick={(e) => {
@@ -82,16 +82,20 @@ export function Header({ currentRoute, onNavigate, onCtaClick }: HeaderProps) {
           className="inline-flex items-center gap-2.5 min-h-[44px] whitespace-nowrap shrink-0 group"
           aria-label="Ridge Creative home"
         >
-          <RidgeLogoMark
-            className="w-7 h-7 shrink-0 transition-transform duration-150 group-hover:scale-105"
-            strokeColor="#10b981"
-          />
+          {!logoError && (
+            <img
+              src="https://i.ibb.co/8Dp46NRW/asset-17964221518582sebzodpu.jpg"
+              alt="Ridge Creative logo"
+              className="h-8 w-auto rounded-sm object-contain shrink-0"
+              onError={() => setLogoError(true)}
+            />
+          )}
           <span className="text-[#f1f5f9] font-bold text-xs sm:text-sm tracking-[0.14em] uppercase whitespace-nowrap">
             RIDGE CREATIVE
           </span>
         </a>
 
-        {/* Right (Desktop): 3 links + emerald CTA */}
+        {/* Right (Desktop): 3 links + gold CTA */}
         <div className="hidden md:flex items-center gap-5 lg:gap-7 shrink-0">
           <nav aria-label="Main navigation" className="flex items-center gap-5 lg:gap-6">
             {NAV_LINKS.map((link) => {
@@ -107,14 +111,14 @@ export function Header({ currentRoute, onNavigate, onCtaClick }: HeaderProps) {
                   aria-current={isActive ? 'location' : undefined}
                   className={`relative min-h-[44px] inline-flex items-center text-[13px] lg:text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
                     isActive
-                      ? 'text-emerald-400'
-                      : 'text-slate-300 hover:text-white'
+                      ? 'text-[#D4A24C]'
+                      : 'text-slate-300 hover:text-[#D4A24C]'
                   }`}
                 >
                   {link.label}
                   {isActive && (
                     <span
-                      className="absolute bottom-2 left-0 right-0 h-[2px] bg-[#10b981] rounded-full"
+                      className="absolute bottom-2 left-0 right-0 h-[2px] bg-[#D4A24C] rounded-full"
                       aria-hidden="true"
                     />
                   )}
@@ -126,18 +130,18 @@ export function Header({ currentRoute, onNavigate, onCtaClick }: HeaderProps) {
           <button
             type="button"
             onClick={handlePrimaryClick}
-            className="min-h-[44px] px-4 lg:px-5 py-2 rounded-xl bg-[#10b981] hover:bg-[#0da371] text-stone-950 font-semibold text-[13px] lg:text-sm whitespace-nowrap shrink-0 transition-colors cursor-pointer glow-emerald"
+            className="min-h-[44px] px-4 lg:px-5 py-2 rounded-xl bg-[#D4A24C] hover:bg-[#E0B45F] text-[#1A2233] border border-[#E0B45F]/40 font-semibold text-[13px] lg:text-sm whitespace-nowrap shrink-0 transition-colors cursor-pointer"
           >
             Show me my free picture
           </button>
         </div>
 
-        {/* Right (Mobile): Compact emerald button + menu toggle */}
+        {/* Right (Mobile): Compact gold button + menu toggle */}
         <div className="flex md:hidden items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={handlePrimaryClick}
-            className="min-h-[44px] px-3 py-2 rounded-lg bg-[#10b981] hover:bg-[#0da371] text-stone-950 font-bold text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            className="min-h-[44px] px-3 py-2 rounded-lg bg-[#D4A24C] hover:bg-[#E0B45F] text-[#1A2233] border border-[#E0B45F]/40 font-bold text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer"
           >
             Free picture
           </button>
@@ -148,7 +152,7 @@ export function Header({ currentRoute, onNavigate, onCtaClick }: HeaderProps) {
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-panel"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg border border-slate-700/80 text-[#f1f5f9] hover:text-emerald-400 hover:border-emerald-500/60 transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg border border-slate-700/80 text-[#f1f5f9] hover:text-[#D4A24C] hover:border-[#D4A24C]/60 transition-colors cursor-pointer"
           >
             {menuOpen ? (
               <X className="w-5 h-5" aria-hidden="true" />
@@ -178,8 +182,8 @@ export function Header({ currentRoute, onNavigate, onCtaClick }: HeaderProps) {
                   }}
                   className={`min-h-[44px] px-3 rounded-lg inline-flex items-center text-base font-medium transition-colors ${
                     isActive
-                      ? 'bg-[#0b1717] text-emerald-400'
-                      : 'text-slate-200 hover:bg-[#0f1829] hover:text-white'
+                      ? 'bg-[#1A2233] text-[#D4A24C]'
+                      : 'text-slate-200 hover:bg-[#1A2233] hover:text-[#D4A24C]'
                   }`}
                 >
                   {link.label}
@@ -189,7 +193,7 @@ export function Header({ currentRoute, onNavigate, onCtaClick }: HeaderProps) {
             <button
               type="button"
               onClick={handlePrimaryClick}
-              className="mt-2 min-h-[46px] px-4 py-3 rounded-xl bg-[#10b981] hover:bg-[#0da371] text-stone-950 font-bold text-sm text-center transition-colors cursor-pointer"
+              className="mt-2 min-h-[46px] px-4 py-3 rounded-xl bg-[#D4A24C] hover:bg-[#E0B45F] text-[#1A2233] border border-[#E0B45F]/40 font-bold text-sm text-center transition-colors cursor-pointer"
             >
               Show me my free picture
             </button>

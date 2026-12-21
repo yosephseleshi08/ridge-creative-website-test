@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Mail, MessageCircle, Plus } from 'lucide-react';
+import { Check, ChevronDown, Mail, MessageCircle } from 'lucide-react';
 import {
   CONTACT_EMAIL,
   FAQ_ITEMS,
@@ -14,8 +14,8 @@ interface PricingFaqAboutProps {
 
 const PRICE_CHECKS = [
   'I quote the exact number for a new site after I look. The number I quote is the number you pay.',
-  'You see a fix working before you pay for it.',
-  'No contract on any of them. Stop any time.',
+  '$250 Fix: $100 (40%) to start, $150 once live and approved. $399+ builds: 50% deposit to start, balance after test-order sign-off.',
+  'No contract on any of them. Care ($49/$99/mo) is billed monthly starting after launch/approval. Stop any time.',
   "I don't take a cut of your orders. Your card company still charges its normal card fees.",
   "If a fix can't work with your system, I tell you and you pay nothing.",
 ];
@@ -143,12 +143,12 @@ export function PricingFaqAbout({ onCtaClick }: PricingFaqAboutProps) {
                     onClick={() => toggleFaq(idx)}
                     className="w-full min-h-[56px] py-5 flex items-center justify-between gap-4 text-left cursor-pointer group"
                   >
-                    <span className="text-base sm:text-lg font-bold tracking-tight text-stone-900 group-hover:text-emerald-700 transition-colors">
+                    <span className="text-base sm:text-lg font-bold tracking-tight text-[#232C42] group-hover:text-[#3F7D5A] transition-colors">
                       {faq.question}
                     </span>
-                    <Plus
-                      className={`w-5 h-5 text-emerald-700 shrink-0 transition-transform duration-200 ${
-                        isOpen ? 'rotate-45' : 'rotate-0'
+                    <ChevronDown
+                      className={`w-5 h-5 shrink-0 text-[#3F7D5A] transition-transform duration-200 ${
+                        isOpen ? 'rotate-180' : 'rotate-0'
                       }`}
                       strokeWidth={2.4}
                       aria-hidden="true"
@@ -181,29 +181,33 @@ export function PricingFaqAbout({ onCtaClick }: PricingFaqAboutProps) {
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <Reveal className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-center">
-            {/* Left: circular placeholder photo frame with emerald ring */}
+            {/* Left: circular Ridge Creative mountain logo badge with subtle gold border */}
             <div className="md:col-span-4 flex justify-center">
-              <div className="w-44 h-44 sm:w-52 sm:h-52 rounded-full border-4 border-[#10b981] bg-[#0b121e] flex flex-col items-center justify-center text-center p-6 shadow-xl">
-                <span className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-                  Add a photo of Yoseph.
-                </span>
+              <div className="w-44 h-44 sm:w-52 sm:h-52 rounded-full border-2 border-[#d5a039]/75 bg-[#111722] overflow-hidden shadow-xl ring-1 ring-[#d5a039]/20">
+                <img
+                  src="https://i.ibb.co/8LRK78zZ/cropped-circle-image-2.png"
+                  alt="Ridge Creative mountain logo badge"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover"
+                />
               </div>
             </div>
 
             {/* Right: Copy & contact */}
             <div className="md:col-span-8 space-y-5 text-center md:text-left">
-              <h2 className="text-[clamp(1.7rem,3.1vw,2.35rem)] leading-[1.2] font-semibold tracking-[-0.01em] text-[#f1f5f9]">
-                One person. Not a call centre.
+              <h2 className="text-[clamp(1.7rem,3.1vw,2.35rem)] leading-[1.2] font-semibold tracking-[-0.01em] text-[#f6f1e8]">
+                One person. Not a call center.
               </h2>
 
-              <p className="text-sm sm:text-base font-normal leading-relaxed text-slate-300">
-                I&apos;m Yoseph Seleshi. I look at restaurant websites on a phone, find the thing that is costing you orders, and send you a picture of it. The person who sends that picture is the same person who builds the fix, and the same person who answers your text on a Friday when your chef changes a price. You get a dated picture back when it is live. I&apos;m based in Addis Ababa and I work with independent restaurants in the United States.
+              <p className="font-sans text-sm sm:text-base font-normal leading-relaxed text-slate-300">
+                I&apos;m Yoseph Seleshi. I look at restaurant websites on a phone, find the thing costing you orders, and send you a picture of it. The person who sends that picture is the same person who builds the fix—and the same person who answers your text on a Friday when your chef changes a price. You get a dated picture back when it&apos;s live. I&apos;m based in Addis Ababa and work with independent restaurants in the United States.
               </p>
 
               <div className="flex flex-col sm:flex-row items-center md:items-start gap-3 pt-1">
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
-                  className="min-h-[44px] inline-flex items-center gap-2 text-sm sm:text-base font-semibold text-emerald-400 hover:text-emerald-300 underline underline-offset-4 transition-colors"
+                  className="min-h-[44px] inline-flex items-center gap-2 text-sm sm:text-base font-semibold text-[#d5a039] hover:text-[#E0B45F] underline underline-offset-4 transition-colors"
                 >
                   <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{CONTACT_EMAIL}</span>
@@ -214,7 +218,7 @@ export function PricingFaqAbout({ onCtaClick }: PricingFaqAboutProps) {
                     href={`https://wa.me/${whatsappDigits}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="min-h-[44px] inline-flex items-center gap-2 text-sm sm:text-base font-semibold text-[#f1f5f9] hover:text-emerald-400 underline underline-offset-4 transition-colors"
+                    className="min-h-[44px] inline-flex items-center gap-2 text-sm sm:text-base font-semibold text-[#f1f5f9] hover:text-[#d5a039] underline underline-offset-4 transition-colors"
                   >
                     <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>WhatsApp: {WHATSAPP_PHONE}</span>
@@ -222,8 +226,8 @@ export function PricingFaqAbout({ onCtaClick }: PricingFaqAboutProps) {
                 )}
               </div>
 
-              <p className="text-sm font-medium text-slate-400">
-                I reply within one working day.
+              <p className="font-sans text-sm font-medium text-slate-400">
+                I reply within one business day.
               </p>
             </div>
           </Reveal>

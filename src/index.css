@@ -195,10 +195,35 @@
   overflow: hidden;
 }
 
+/* Scoped reversible #proof section charcoal/peach ambient drift */
+@keyframes proofAmbientDrift {
+  0% {
+    opacity: 0.72;
+    transform: translate3d(-2.5%, -1.5%, 0) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(2.5%, 2%, 0) scale(1.06);
+  }
+}
+
+.proof-ambient-layer {
+  background-image:
+    radial-gradient(ellipse 60% 50% at 18% 24%, rgba(244, 178, 134, 0.14), transparent 72%),
+    radial-gradient(ellipse 55% 48% at 84% 72%, rgba(212, 162, 76, 0.11), transparent 70%);
+  animation: proofAmbientDrift 22s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
 /* Strict prefers-reduced-motion compliance */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
+  }
+
+  .proof-ambient-layer {
+    animation: none !important;
+    transform: none !important;
   }
 
   *,

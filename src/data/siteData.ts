@@ -196,7 +196,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'What does the $250 fix cover?',
     answer:
-      'One thing we agree on in writing: a menu that reads on a phone, an Order button that opens the right page, or a party form. You see it working before you pay.',
+      'One thing we agree on in writing: a menu that reads on a phone, an Order button that opens the right page, or a party form. $100 (40%) starts the work, and the remaining $150 is due once it is live and approved.',
   },
   {
     question: 'What is a grouped update request?',
@@ -220,7 +220,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'I use Square. Can guests order on my own website?',
     answer:
-      "I'm building this. I've tested it in Square's test system only. When it is ready it is quoted from $399. We test it together on your account before any guest uses it.",
+      'Yes, using Square Direct (verified in Square Sandbox). Builds start from $399 with a 50% deposit to start, and we run a test order together on your account before your final balance is due.',
   },
   {
     question: 'Do I have to stop using DoorDash or Uber Eats?',
@@ -229,7 +229,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'When do I pay?',
     answer:
-      'For a fix or a build: after it is live on your website and you approve it. For care: monthly, starting after you say yes. Stop any time.',
+      '$250 Fix: $100 (40%) to start, $150 once live and approved. $399+ Custom Build: 50% deposit to start, balance after test-order sign-off. Care ($49/$99/mo): billed monthly starting after launch/approval. Stop any time.',
   },
   {
     question: 'What if I want to stop?',
@@ -243,7 +243,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Why should I trust you?',
     answer:
-      "You shouldn't have to take my word for it. The review is free, you see the work before you pay, and you can stop any time.",
+      "You shouldn't have to take my word for it. The review is free, you only pay the remaining balance after approval or test-order sign-off, and you can stop any time.",
   },
   {
     question: "What does 'POS' mean?",

@@ -4,6 +4,7 @@ import { Hero } from './components/Hero';
 import { ProblemsSection } from './components/ProblemsSection';
 import { HowItWorksSection } from './components/HowItWorksSection';
 import { ProofAndWaysSection } from './components/ProofAndWaysSection';
+import { EarlyOutreachFeedback } from './components/EarlyOutreachFeedback';
 import { PricingFaqAbout } from './components/PricingFaqAbout';
 import { ProblemDetailPage } from './components/ProblemDetailPage';
 import { PrivacyPage } from './components/PrivacyPage';
@@ -164,6 +165,7 @@ export default function App() {
               <WebsiteCheck sourceRoute="/" />
             </Suspense>
             <ProofAndWaysSection onCtaClick={focusHeroForm} />
+            <EarlyOutreachFeedback />
             <PricingFaqAbout onCtaClick={focusHeroForm} />
           </>
         )}

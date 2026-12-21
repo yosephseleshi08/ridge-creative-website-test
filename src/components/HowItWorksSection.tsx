@@ -16,7 +16,7 @@ const STEPS = [
   {
     number: '3',
     title: 'You decide.',
-    body: 'If you want it fixed, I do it on your own website. You see it working before you pay. One fix is $250. A new site is quoted from $399 after I look.',
+    body: 'If you want it fixed, I do it on your own website. One fix is $250 ($100 to start, $150 once live and approved). Custom builds start from $399 (50% deposit to start, balance after test-order sign-off).',
   },
 ];
 
